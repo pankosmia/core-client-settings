@@ -1,15 +1,17 @@
 import { useContext, useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import { Tabs, Tab, Box } from "@mui/material";
-import { getAndSetJson, postEmptyJson, getJson } from "pankosmia-lib/http";
+import { getAndSetJson, postEmpty, getJson } from "pankosmia-lib/http";
 import { doI18n } from "pankosmia-lib/i18n";
-import { i18nContext, debugContext } from "pankosmia-rcl";
+import { i18nContext, productContext } from "pankosmia-rcl";
 
-import BlendedFontsPage from "./BlendedFontsPage";
-import LanguageSelection from "./LanguageSelection";
+import BlendedFontsPage from "./FontMenu/BlendedFontsPage";
+import InterfaceTab from "./Interfaces/InterfaceTab";
 import GraphiteTest from "./GraphiteTest";
-import AboutViewServer from "./AboutViewServer";
+import AboutViewServer from "./About/AboutViewServer";
 import SystemPluginPage from "./SystemPluginPage";
+import { findFieldsInClientConfig } from "../utils/findFieldsInClientConfig";
+import { enqueueSnackbar } from "notistack";
 
 const CustomTabPanel = (props) => {
   const { children, value, index, ...other } = props;
@@ -43,6 +45,7 @@ const a11yProps = (index) => {
 export default function Settings() {
   const [value, setValue] = useState(0);
   const { i18nRef } = useContext(i18nContext);
+  const { productRef } = useContext(productContext);
   const [languageLookup, setLanguageLookup] = useState([]);
 
   const [languageChoices, setLanguageChoices] = useState(["en"]);
@@ -50,24 +53,24 @@ export default function Settings() {
   const [usedEndonyms, setUsedEndonyms] = useState([]);
 
   const [fontMenu, setFontMenu] = useState("shortlist");
-  const [dataServer, setDataServer] = useState();
   const [nameServer, setNameServer] = useState();
-  const getServerVersion = async () => {
-    const summariesResponse = await getJson(
-      `/api/version`,
-      debugContext.current,
-    );
-    if (summariesResponse.ok) {
-      const data = summariesResponse.json;
-      setDataServer(data);
-      setNameServer(data.product_name);
-    } else {
-      console.error(`error fetching data`);
-    }
-  };
+  const [clientConfig, setClientConfig] = useState(null);
 
   useEffect(() => {
-    getServerVersion();
+    async function getClientConfig() {
+      let clientConf = await getJson("/api/client-config");
+      if (clientConf.ok) {
+        setClientConfig(clientConf.json);
+      } else {
+        enqueueSnackbar(
+          doI18n(`pages:core-client-settings:errorGet`, i18nRef.current) +
+            " /api/client-config" +
+            `${clientConf.status}): ${clientConf.error}`,
+          { variant: "error" },
+        );
+      }
+    }
+    getClientConfig();
   }, []);
 
   useEffect(
@@ -103,7 +106,7 @@ export default function Settings() {
   useEffect(() => {
     if (!languageChoices.some((item) => item === "en")) {
       const languageString = languageChoices.join("/") + "/api/en";
-      postEmptyJson(`/api/settings/languages/${languageString}`).then();
+      postEmpty(`/api/settings/languages/${languageString}`).then();
       setLanguageChoices((previous) => [...previous, "en"]);
     }
   }, [languageChoices]);
@@ -124,6 +127,12 @@ export default function Settings() {
     setFontMenu("shortlist");
   };
 
+  const showPlugins =
+    productRef.current &&
+    productRef.current.os !== "android" &&
+    clientConfig &&
+    (findFieldsInClientConfig(clientConfig, "ffmpeg") ||
+      findFieldsInClientConfig(clientConfig, "firefox"));
   return (
     <Box sx={{ width: "100%" }}>
       <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
@@ -135,7 +144,7 @@ export default function Settings() {
           aria-label="basic tabs example"
         >
           <Tab
-            label={doI18n("pages:core-settings:language", i18nRef.current)}
+            label={doI18n("pages:core-settings:interface", i18nRef.current)}
             {...a11yProps(0)}
           />
           <Tab
@@ -143,19 +152,21 @@ export default function Settings() {
             label={doI18n("pages:core-settings:fonts", i18nRef.current)}
             {...a11yProps(1)}
           />
+          {showPlugins && (
+            <Tab
+              label={doI18n(
+                "pages:core-settings:system_plugins",
+                i18nRef.current,
+              )}
+            />
+          )}
           <Tab
-            label={doI18n(
-              "pages:core-settings:system_plugins",
-              i18nRef.current,
-            )}
-          />
-          <Tab
-            label={`${doI18n("pages:core-settings:about_server", i18nRef.current)} ${nameServer || null}`}
+            label={`${doI18n("pages:core-settings:about_server", i18nRef.current)} ${productRef?.current?.product_name || null}`}
           />
         </Tabs>
       </Box>
       <CustomTabPanel value={value} index={0}>
-        <LanguageSelection
+        <InterfaceTab
           languageChoices={languageChoices}
           setLanguageChoices={setLanguageChoices}
           usedLanguages={usedEndonyms}
@@ -164,11 +175,14 @@ export default function Settings() {
       <CustomTabPanel value={value} index={1}>
         <BlendedFontsPage {...blendedFontsPageProps} />
       </CustomTabPanel>
-      <CustomTabPanel value={value} index={2}>
-        <SystemPluginPage />
-      </CustomTabPanel>
-      <CustomTabPanel value={value} index={3}>
-        <AboutViewServer dataServer={dataServer} />
+      {showPlugins && (
+        <CustomTabPanel value={value} index={2}>
+          <SystemPluginPage clientConfig={clientConfig} />
+        </CustomTabPanel>
+      )}
+
+      <CustomTabPanel value={value} index={showPlugins ? 3 : 2}>
+        <AboutViewServer />
       </CustomTabPanel>
     </Box>
   );

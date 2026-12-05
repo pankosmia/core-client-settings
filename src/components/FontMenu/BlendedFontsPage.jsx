@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 import {
   Box,
   FormControl,
-  Grid2,
+  Grid,
   MenuItem,
   Select,
   InputLabel,
@@ -23,11 +23,11 @@ import RestoreIcon from "@mui/icons-material/Restore";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 
 import { fontFeatureSettings, useAssumeGraphite } from "font-detect-rhl";
-import { postEmptyJson } from "pankosmia-lib/http";
+import { postEmpty } from "pankosmia-lib/http";
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext as I18nContext, typographyContext } from "pankosmia-rcl";
 
-import UsePrevious from "./helpers/UsePrevious";
+import UsePrevious from "../helpers/UsePrevious";
 import FontMenuItem from "./FontMenuItem";
 import sx from "./Selection.styles";
 import BlendedFontArabicUrduSelection from "./BlendedFontArabicUrduSelection";
@@ -591,7 +591,7 @@ export default function BlendedFontsPage(blendedFontsPageProps) {
     ) {
       //#[post("/typography/<font_set>/<size>/<direction>")]
       const typographyStr = fontSetStr + "/medium/ltr";
-      postEmptyJson(`/api/settings/typography/${typographyStr}`).then();
+      postEmpty(`/api/settings/typography/${typographyStr}`).then();
       setSelectedFontClass(fontSetStr);
     }
   }, [fontSetStr, typographyRef]);

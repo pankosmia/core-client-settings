@@ -2,7 +2,7 @@ import { useContext, useState } from "react";
 
 import PropTypes from "prop-types";
 import {
-  Grid2,
+  Grid,
   Box,
   InputLabel,
   MenuItem,
