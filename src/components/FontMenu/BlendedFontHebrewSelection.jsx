@@ -100,8 +100,8 @@ export default function BlendedFontHebrewSelection(
   const showHebrewTextArea = selectedHebrewFontClassSubstr.length !== 0;
 
   return (
-    <Grid2 container spacing={2}>
-      <Grid2 size={12} color="secondary">
+    <Grid container spacing={2}>
+      <Grid size={12} color="secondary">
         <div className={adjSelectedFontClass} style={{ fontSize: "100%" }}>
           <Stack direction="row">
             <FormControl
@@ -151,8 +151,8 @@ export default function BlendedFontHebrewSelection(
             )}
           </Stack>
         </div>
-      </Grid2>
-      <Grid2 size={12}>
+      </Grid>
+      <Grid size={12}>
         <Box sx={{ padding: "10pt 0 5pt 20pt" }}>
           {showHebrewTextArea && (
             <TextareaAutosize
@@ -173,9 +173,9 @@ export default function BlendedFontHebrewSelection(
             />
           )}
         </Box>
-      </Grid2>
+      </Grid>
       <br />
-    </Grid2>
+    </Grid>
   );
 }
 
