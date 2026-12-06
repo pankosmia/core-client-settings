@@ -1,18 +1,10 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
-
+import { createPortal } from "react-dom";
 import PropTypes from "prop-types";
-import {
-  Box,
-  ClickAwayListener,
-  FormControl,
-  createTheme,
-  ThemeProvider,
-  Grid,
-} from "@mui/material";
+import { createTheme, ThemeProvider } from "@mui/material";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import { renderToString } from "react-dom/server";
 import { useDetectDir } from "font-detect-rhl";
-
 import FontFeatureDefaults from "../helpers/FontFeatureDefaults";
 import RadioLabelText from "../helpers/RadioLabelText";
 import FontFeatureSettings from "../helpers/FontFeatureSettings";
@@ -30,6 +22,7 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
     ffsArr, // Options
     exampleRegex,
     setExampleBase, // Example text
+    optionsContainer,
   } = fontFeaturesBaseProps;
 
   const [open, setOpen] = useState(false);
@@ -212,39 +205,26 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
     ffsArr,
   };
 
-  const DrawerList = (
-    <FormControl style={{ direction: labelDir }}>
-      <Grid container sx={{ maxWidth: 500 }}>
-        <Grid item>
-          <div style={{ marginRight: 25, marginLeft: 25 }}>
-            <FontFeatureSettings {...fontFeatureSettingsProps} />
-          </div>
-        </Grid>
-      </Grid>
-    </FormControl>
-  );
-
   return (
     <>
-      <ClickAwayListener onClickAway={handleClickAway}>
-        <Box
-          sx={{ position: "relative", display: "flex", alignItems: "center" }}
-        >
-          <AddCircleIcon
-            color="secondary"
-            sx={{ cursor: "pointer" }}
-            style={{ paddingLeft: "9px", margin: "auto 0" }}
-            onClick={handleClick}
-          />
-          {open ? (
-            <ThemeProvider theme={theme}>
-              <div dir={labelDir} style={{ textAlign: placementDir }}>
-                <Box sx={styles}>{DrawerList}</Box>
-              </div>
-            </ThemeProvider>
-          ) : null}
-        </Box>
-      </ClickAwayListener>
+      <AddCircleIcon
+        color="secondary"
+        sx={{ cursor: "pointer" }}
+        style={{ paddingLeft: "9px", margin: "auto 0" }}
+        onClick={handleClick}
+      />
+      {open ? (
+        <ThemeProvider theme={theme}>
+          <div dir={labelDir} style={{ textAlign: placementDir }}>
+            {open &&
+              optionsContainer &&
+              createPortal(
+                <FontFeatureSettings {...fontFeatureSettingsProps} />,
+                optionsContainer,
+              )}
+          </div>
+        </ThemeProvider>
+      ) : null}
     </>
   );
 }
@@ -272,4 +252,8 @@ FontFeaturesBase.propTypes = {
   exampleRegex: PropTypes.func.isRequired,
   /** Set Example Base Text */
   setExampleBase: PropTypes.func.isRequired,
+  /** DOM element the feature options are portaled into (null until mounted) */
+  optionsContainer: PropTypes.instanceOf(
+    typeof Element === "undefined" ? Object : Element,
+  ),
 };
