@@ -211,8 +211,8 @@ export default function BlendedFontArabicUrduSelection(props) {
     [arabicUrduFfsArr, isGraphite, activeFeature, unicodeRangeArabicUrdu],
   );
 
-  const arabicUrduFontSize = "250%";
-  const arabicUrduLineHeight = "3";
+  const arabicUrduFontSize = "100%";
+  const arabicUrduLineHeight = "normal";
 
   const fontFeaturesArabicUrduProps = {
     arabicUrduFontSettings, // [] then default then selected
@@ -345,6 +345,8 @@ export default function BlendedFontArabicUrduSelection(props) {
           fontFeatureSettings={arabicUrduFfsCss}
           highlightStrings={highlightStrings}
           onResize={recomputeOptionsHeight}
+          defaultHeight="clamp(3.75rem, 6vh, 3.75rem)"
+          defaultMinHeight="3.75rem"
         />
       )}
 

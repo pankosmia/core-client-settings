@@ -185,8 +185,8 @@ export default function BlendedFontBaseSelection(props) {
     setExampleBase(regexBase ? value.replace(regexBase, "") : value);
   };
 
-  const baseFontSize = "150%"; //old Fallback used to be 125%. Check 150%.
-  const baseLineHeight = "1.2"; //old Fallback used to be 1.4. Check 1.2.
+  const baseFontSize = "100%"; //old Fallback used to be 125%. Check 150%.
+  const baseLineHeight = "normal"; //old Fallback used to be 1.4. Check 1.2.
 
   const highlightStrings = useMemo(
     () =>
@@ -272,6 +272,8 @@ export default function BlendedFontBaseSelection(props) {
         fontFeatureSettings={baseFfsCss}
         highlightStrings={highlightStrings}
         onResize={recomputeOptionsHeight}
+        defaultHeight="clamp(6.25rem, 9vh, 6.25rem)"
+        defaultMinHeight="6.25rem"
       />
       {/* Feature options appear here when "+" is clicked */}
       <Box

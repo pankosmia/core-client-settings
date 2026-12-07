@@ -57,8 +57,8 @@ export default function BlendedFontGreekSelection(props) {
     setExampleGreek(result);
   };
 
-  const greekFontSize = "200%";
-  const greekLineHeight = "1.3";
+  const greekFontSize = "100%";
+  const greekLineHeight = "normal";
 
   const exampleGreekDir = useDetectDir({
     text: exampleGreek,
@@ -102,6 +102,8 @@ export default function BlendedFontGreekSelection(props) {
           fontSize={greekFontSize}
           lineHeight={greekLineHeight}
           direction={exampleGreekDir}
+          defaultHeight="clamp(2.5rem, 3vh, 2.5rem)"
+          defaultMinHeight="2.5rem"
         />
       )}
     </Stack>

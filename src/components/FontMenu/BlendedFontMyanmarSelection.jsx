@@ -164,8 +164,8 @@ export default function BlendedFontMyanmarSelection(props) {
   const handleExampleMyanmar = (event) =>
     setExampleMyanmar(event.target.value.replace(regexMyanmar, ""));
 
-  const myanmarFontSize = "250%";
-  const myanmarLineHeight = "1.5";
+  const myanmarFontSize = "100%";
+  const myanmarLineHeight = "normal";
 
   const highlightStrings = useMemo(
     () =>
@@ -247,6 +247,8 @@ export default function BlendedFontMyanmarSelection(props) {
           fontFeatureSettings={myanmarFfsCss}
           highlightStrings={highlightStrings}
           onResize={recomputeOptionsHeight}
+          defaultHeight="clamp(5rem, 7.5vh, 5rem)"
+          defaultMinHeight="5rem"
         />
       )}
       {/* Feature options appear here when "+" is clicked */}

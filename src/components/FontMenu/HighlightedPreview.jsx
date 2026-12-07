@@ -13,7 +13,8 @@ export default function HighlightedPreview({
   direction,
   fontFeatureSettings,
   highlightStrings = [],
-  defaultHeight = "clamp(6rem, 25vh, 14rem)",
+  defaultHeight = "clamp(3.5rem, 6vh, 8rem)",
+  defaultMinHeight = "2.5rem",
   onResize,
 }) {
   const taRef = useRef(null);
@@ -118,18 +119,16 @@ export default function HighlightedPreview({
         onScroll={syncScroll}
         style={{
           ...shared,
-          position: "relative",
-          display: "block",
-          height: defaultHeight,
-          minHeight: "3rem",
           width: "100%",
           maxWidth: "100%",
           minWidth: 0,
           boxSizing: "border-box",
-          resize: "vertical",
+          height: defaultHeight,
+          minHeight: defaultMinHeight,
+          resize: "both",
           overflowY: "auto",
           background: "transparent",
-          borderColor: "#ccc",
+          border: "1px solid #ccc",
           color: "inherit",
         }}
       />
@@ -148,5 +147,6 @@ HighlightedPreview.propTypes = {
   fontFeatureSettings: PropTypes.string,
   highlightStrings: PropTypes.arrayOf(PropTypes.string),
   defaultHeight: PropTypes.string,
+  defaultMinHeight: PropTypes.string,
   onResize: PropTypes.func,
 };

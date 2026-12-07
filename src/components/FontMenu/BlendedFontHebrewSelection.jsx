@@ -57,8 +57,8 @@ export default function BlendedFontHebrewSelection(props) {
     setExampleHebrew(result);
   };
 
-  const hebrewFontSize = "200%";
-  const hebrewLineHeight = "1.4";
+  const hebrewFontSize = "100%";
+  const hebrewLineHeight = "normal";
 
   const exampleHebrewDir = useDetectDir({
     text: exampleHebrew,
@@ -102,6 +102,8 @@ export default function BlendedFontHebrewSelection(props) {
           fontSize={hebrewFontSize}
           lineHeight={hebrewLineHeight}
           direction={exampleHebrewDir}
+          defaultHeight="clamp(2.75rem, 3.5vh, 2.75rem)"
+          defaultMinHeight="2.75rem"
         />
       )}
     </Stack>
