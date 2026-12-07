@@ -133,11 +133,6 @@ export default function FontFeaturesMyanmar(fontFeaturesMyanmarProps) {
         ...outerTheme.typography,
         fontFamily: `"${fontName}"`,
       },
-      box: {
-        ...outerTheme.box,
-        dir: labelDir,
-        textAlign: placementDir,
-      },
     }),
     [outerTheme, labelDir, placementDir, fontName],
   );

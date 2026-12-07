@@ -134,11 +134,6 @@ export default function FontFeaturesArabicUrdu(fontFeaturesArabicUrduProps) {
         ...outerTheme.typography,
         fontFamily: `"${fontName}"`,
       },
-      box: {
-        ...outerTheme.box,
-        dir: labelDir,
-        textAlign: placementDir,
-      },
     }),
     [outerTheme, labelDir, placementDir, fontName],
   );

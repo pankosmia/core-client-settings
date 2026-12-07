@@ -140,11 +140,6 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
         ...outerTheme.typography,
         fontFamily: `"${fontName}"`,
       },
-      box: {
-        ...outerTheme.box,
-        dir: labelDir,
-        textAlign: placementDir,
-      },
     }),
     [outerTheme, labelDir, placementDir, fontName],
   );
