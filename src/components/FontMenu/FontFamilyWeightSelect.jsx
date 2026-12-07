@@ -6,6 +6,7 @@ import {
   MenuItem,
   Select,
   Stack,
+  Box,
 } from "@mui/material";
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext as I18nContext } from "pankosmia-rcl";
@@ -54,74 +55,78 @@ export default function FontFamilyWeightSelect(props) {
   const formStyle = { width: "100%", maxWidth: 400 };
 
   return (
-    <Stack
-      spacing={2}
-      className={adjSelectedFontClass}
-      style={{ fontSize: "100%" }}
-    >
-      <Stack direction="row">
-        <FormControl style={formStyle} size="small">
-          <InputLabel shrink id={`${idPrefix}-font-label`} sx={sx.inputLabel}>
-            {fontLabel}
-          </InputLabel>
-          <Select
-            variant="outlined"
-            labelId={`${idPrefix}-font-label`}
-            displayEmpty
-            value={selectedFont ? selectedFamily : ""}
-            label={fontLabel}
-            onChange={handleFamily}
-            sx={sx.select}
-            style={selectStyle}
-          >
-            {families.map((font) => (
-              <MenuItem key={font.family} value={font.family} dense>
-                <FontMenuItem
-                  font={font}
-                  adjSelectedFontClass={adjSelectedFontClass}
-                />
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        {children}
-        {!showWeights && weightChildren}
-      </Stack>
-      {showWeights && (
-        <Stack direction="row">
+    <Stack className={adjSelectedFontClass} style={{ fontSize: "100%" }}>
+      <Stack
+        direction="row"
+        useFlexGap
+        spacing={2}
+        sx={{ flexWrap: "wrap", alignItems: "center" }}
+      >
+        <Box sx={{ display: "flex", alignItems: "center", maxWidth: "100%" }}>
           <FormControl style={formStyle} size="small">
-            <InputLabel
-              shrink
-              id={`${idPrefix}-weight-label`}
-              sx={sx.inputLabel}
-            >
-              {weightText}
+            <InputLabel shrink id={`${idPrefix}-font-label`} sx={sx.inputLabel}>
+              {fontLabel}
             </InputLabel>
             <Select
               variant="outlined"
-              labelId={`${idPrefix}-weight-label`}
-              value={sel}
-              label={weightText}
-              onChange={(e) => onSelect(e.target.value)}
+              labelId={`${idPrefix}-font-label`}
+              displayEmpty
+              value={selectedFont ? selectedFamily : ""}
+              label={fontLabel}
+              onChange={handleFamily}
               sx={sx.select}
+              style={selectStyle}
             >
-              {weights.map((font) => (
-                <MenuItem key={font.id} value={font.id} dense>
+              {families.map((font) => (
+                <MenuItem key={font.family} value={font.family} dense>
                   <FontMenuItem
-                    font={{
-                      ...font,
-                      display_name:
-                        font.weight === "Regular" ? regularText : font.weight,
-                    }}
+                    font={font}
                     adjSelectedFontClass={adjSelectedFontClass}
                   />
                 </MenuItem>
               ))}
             </Select>
           </FormControl>
-          {weightChildren}
-        </Stack>
-      )}
+          {children}
+          {!showWeights && weightChildren}
+        </Box>
+
+        {showWeights && (
+          <Box sx={{ display: "flex", alignItems: "center", maxWidth: "100%" }}>
+            <FormControl style={formStyle} size="small">
+              <InputLabel
+                shrink
+                id={`${idPrefix}-weight-label`}
+                sx={sx.inputLabel}
+              >
+                {weightText}
+              </InputLabel>
+              <Select
+                variant="outlined"
+                labelId={`${idPrefix}-weight-label`}
+                value={sel}
+                label={weightText}
+                onChange={(e) => onSelect(e.target.value)}
+                sx={sx.select}
+              >
+                {weights.map((font) => (
+                  <MenuItem key={font.id} value={font.id} dense>
+                    <FontMenuItem
+                      font={{
+                        ...font,
+                        display_name:
+                          font.weight === "Regular" ? regularText : font.weight,
+                      }}
+                      adjSelectedFontClass={adjSelectedFontClass}
+                    />
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            {weightChildren}
+          </Box>
+        )}
+      </Stack>
     </Stack>
   );
 }
