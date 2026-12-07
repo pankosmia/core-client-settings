@@ -2,7 +2,6 @@ import { useState, useCallback, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
 import PropTypes from "prop-types";
 import { createTheme, ThemeProvider } from "@mui/material";
-import AddCircleIcon from "@mui/icons-material/AddCircle";
 import { renderToString } from "react-dom/server";
 import { useDetectDir } from "font-detect-rhl";
 import awamiFfsLessPuncAndSpacing from "../data/awamiFfsLessPuncAndSpacing.json";
@@ -201,24 +200,15 @@ export default function FontFeaturesArabicUrdu(fontFeaturesArabicUrduProps) {
 
   return (
     <>
-      <AddCircleIcon
-        color="secondary"
-        sx={{ cursor: "pointer" }}
-        style={{ paddingLeft: "9px", margin: "auto 0" }}
-        onClick={handleClick}
-      />
-      {open ? (
-        <ThemeProvider theme={theme}>
-          <div dir={labelDir} style={{ textAlign: placementDir }}>
-            {open &&
-              optionsContainer &&
-              createPortal(
-                <FontFeatureSettings {...fontFeatureSettingsProps} />,
-                optionsContainer,
-              )}
-          </div>
-        </ThemeProvider>
-      ) : null}
+      <ThemeProvider theme={theme}>
+        <div dir={labelDir} style={{ textAlign: placementDir }}>
+          {optionsContainer &&
+            createPortal(
+              <FontFeatureSettings {...fontFeatureSettingsProps} />,
+              optionsContainer,
+            )}
+        </div>
+      </ThemeProvider>
     </>
   );
 }
