@@ -71,9 +71,10 @@ export default function HighlightedPreview({
     <Box
       sx={{
         position: "relative",
-        display: "inline-block",
-        alignSelf: "flex-start", // don't stretch inside the parent Stack
+        display: "block",
+        width: "100%",
         maxWidth: "100%",
+        boxSizing: "border-box",
         background: "white",
       }}
     >
@@ -121,10 +122,11 @@ export default function HighlightedPreview({
           display: "block",
           height: defaultHeight,
           minHeight: "3rem",
-          width: "40rem",
+          width: "100%",
           maxWidth: "100%",
-          minWidth: "10rem",
-          resize: "both",
+          minWidth: 0,
+          boxSizing: "border-box",
+          resize: "vertical",
           overflowY: "auto",
           background: "transparent",
           borderColor: "#ccc",
