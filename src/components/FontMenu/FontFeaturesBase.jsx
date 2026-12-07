@@ -154,6 +154,21 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
     [fontSize, lineHeight],
   );
 
+  useEffect(() => {
+    if (!optionsContainer) return;
+
+    const previousDir = optionsContainer.getAttribute("dir");
+    optionsContainer.setAttribute("dir", labelDir);
+
+    return () => {
+      if (previousDir === null) {
+        optionsContainer.removeAttribute("dir");
+      } else {
+        optionsContainer.setAttribute("dir", previousDir);
+      }
+    };
+  }, [optionsContainer, labelDir]);
+
   const fontFeatureSettingsProps = {
     fontDisplayName,
     fontSettings: baseFontSettings,
@@ -169,13 +184,11 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
   return (
     <>
       <ThemeProvider theme={theme}>
-        <div dir={labelDir} style={{ textAlign: placementDir }}>
-          {optionsContainer &&
-            createPortal(
-              <FontFeatureSettings {...fontFeatureSettingsProps} />,
-              optionsContainer,
-            )}
-        </div>
+        {optionsContainer &&
+          createPortal(
+            <FontFeatureSettings {...fontFeatureSettingsProps} />,
+            optionsContainer,
+          )}
       </ThemeProvider>
     </>
   );
