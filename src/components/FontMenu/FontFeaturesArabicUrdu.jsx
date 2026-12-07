@@ -135,7 +135,7 @@ export default function FontFeaturesArabicUrdu(fontFeaturesArabicUrduProps) {
         fontFamily: `"${fontName}"`,
       },
     }),
-    [outerTheme, labelDir, placementDir, fontName],
+    [outerTheme, fontName],
   );
 
   // This sx is the same as adding to const theme a components:{MuiTypography:{styleOverrides:{root:{"&.MuiTypography-root":{css_goes_here}}}}}
