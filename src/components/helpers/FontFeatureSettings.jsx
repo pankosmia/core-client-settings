@@ -8,6 +8,7 @@ import {
   Typography,
   Tooltip,
 } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import DOMPurify from "dompurify";
 
 export default function FontFeatureSettings(fontFeatureSettingsProps) {
@@ -19,7 +20,6 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
     radioRightMargin,
     radioLeftMargin,
     labelStyle,
-    diffStyle,
     isGraphite,
     ffsArr, // Possible options for the ffsId from fontFeatureSettings from font-detect-rhl
     minColumnWidth = "32rem", // minimum column width; columns are added as width allows
@@ -68,6 +68,9 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
     [],
   );
 
+  const theme = useTheme();
+  const diffStyle = `color: ${theme.palette.primary.dark};`;
+
   // The ffsArr is received as needed, already filtered.
   const featureSettings = useMemo(
     () =>
@@ -85,7 +88,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                   .map((category, categoryIndex) => {
                     return (
                       <div key={categoryIndex}>
-                        <h1 style={{ textAlign: "center", color: "purple" }}>
+                        <h1 style={{ textAlign: "center" }}>
                           {fontDisplayName}: {category.name}
                         </h1>
                         <div
@@ -173,10 +176,11 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                                                             dangerouslySetInnerHTML={{
                                                               __html:
                                                                 DOMPurify.sanitize(
-                                                                  set.label,
-                                                                ).replaceAll(
-                                                                  "{diffStyle}",
-                                                                  diffStyle,
+                                                                  set.label.replaceAll(
+                                                                    "{diffStyle}",
+                                                                    () =>
+                                                                      diffStyle,
+                                                                  ),
                                                                 ),
                                                             }}
                                                           />
@@ -241,8 +245,6 @@ FontFeatureSettings.propTypes = {
   radioLeftMargin: PropTypes.string,
   /** Label Style */
   labelStyle: PropTypes.object,
-  /** Difference Style */
-  diffStyle: PropTypes.string,
   /** Is Rendering in Graphite? */
   isGraphite: PropTypes.bool.isRequired,
   /** Array of Font Feature Settings Options */

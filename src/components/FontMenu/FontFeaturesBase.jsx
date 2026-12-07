@@ -51,25 +51,6 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
     };
   }, [handleWindowResize]);
 
-  const styles = {
-    position: "fixed",
-    top: 49,
-    right: 250,
-    zIndex: 1,
-    border: "1px solid purple",
-    p: 1,
-    bgcolor: "background.paper",
-    backgroundColor: "whitesmoke",
-    borderRadius: "8px",
-    maxHeight: maxWindowHeight,
-    maxWidth: maxWindowWidth,
-    overflow: "scroll",
-  };
-
-  // The diffStyle constant is for emphasis in Awami Nastliq labels.
-  // eslint-disable-next-line no-unused-vars
-  const diffStyle = "color: purple;";
-
   const fontSettingsArrProps = {
     ffsArr,
     isGraphite,
@@ -160,24 +141,6 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
           dir: labelDir,
           textAlign: placementDir,
         },
-        components: {
-          MuiTooltip: {
-            styleOverrides: {
-              tooltip: {
-                fontSize: ".85em",
-                color: "purple",
-                backgroundColor: "#dcdcdc",
-                border: "1px solid black",
-                fontFamily: "sans-serif",
-                "& .MuiTooltip-arrow": {
-                  "&::before": {
-                    backgroundColor: "purple",
-                  },
-                },
-              },
-            },
-          },
-        },
       }),
     [labelDir, placementDir, fontName],
   );
@@ -199,7 +162,6 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
     radioRightMargin,
     radioLeftMargin,
     labelStyle,
-    diffStyle,
     isGraphite,
     ffsArr,
   };

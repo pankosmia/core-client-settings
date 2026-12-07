@@ -11,7 +11,6 @@ import {
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext as I18nContext } from "pankosmia-rcl";
 import FontMenuItem from "./FontMenuItem";
-import sx from "./Selection.styles";
 import { sortByWeight } from "../helpers/fontFamilies";
 
 export default function FontFamilyWeightSelect(props) {
@@ -64,7 +63,7 @@ export default function FontFamilyWeightSelect(props) {
       >
         <Box sx={{ display: "flex", alignItems: "center", maxWidth: "100%" }}>
           <FormControl style={formStyle} size="small">
-            <InputLabel shrink id={`${idPrefix}-font-label`} sx={sx.inputLabel}>
+            <InputLabel shrink id={`${idPrefix}-font-label`}>
               {fontLabel}
             </InputLabel>
             <Select
@@ -74,7 +73,6 @@ export default function FontFamilyWeightSelect(props) {
               value={selectedFont ? selectedFamily : ""}
               label={fontLabel}
               onChange={handleFamily}
-              sx={sx.select}
               style={selectStyle}
             >
               {families.map((font) => (
@@ -94,11 +92,7 @@ export default function FontFamilyWeightSelect(props) {
         {showWeights && (
           <Box sx={{ display: "flex", alignItems: "center", maxWidth: "100%" }}>
             <FormControl style={formStyle} size="small">
-              <InputLabel
-                shrink
-                id={`${idPrefix}-weight-label`}
-                sx={sx.inputLabel}
-              >
+              <InputLabel shrink id={`${idPrefix}-weight-label`}>
                 {weightText}
               </InputLabel>
               <Select
@@ -107,7 +101,6 @@ export default function FontFamilyWeightSelect(props) {
                 value={sel}
                 label={weightText}
                 onChange={(e) => onSelect(e.target.value)}
-                sx={sx.select}
               >
                 {weights.map((font) => (
                   <MenuItem key={font.id} value={font.id} dense>
