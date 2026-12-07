@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
 import PropTypes from "prop-types";
-import { createTheme, ThemeProvider } from "@mui/material";
+import { ThemeProvider, useTheme } from "@mui/material/styles";
 import { renderToString } from "react-dom/server";
 import { useDetectDir } from "font-detect-rhl";
 import awamiFfsLessPuncAndSpacing from "../data/awamiFfsLessPuncAndSpacing.json";
@@ -125,18 +125,22 @@ export default function FontFeaturesArabicUrdu(fontFeaturesArabicUrduProps) {
     }
   }, [labelDir]);
 
+  const outerTheme = useTheme();
+
   const theme = useMemo(
-    () =>
-      createTheme({
-        typography: {
-          fontFamily: ['"' + fontName + '"'].join(","),
-        },
-        box: {
-          dir: labelDir,
-          textAlign: placementDir,
-        },
-      }),
-    [labelDir, placementDir, fontName],
+    () => ({
+      ...outerTheme,
+      typography: {
+        ...outerTheme.typography,
+        fontFamily: `"${fontName}"`,
+      },
+      box: {
+        ...outerTheme.box,
+        dir: labelDir,
+        textAlign: placementDir,
+      },
+    }),
+    [outerTheme, labelDir, placementDir, fontName],
   );
 
   // This sx is the same as adding to const theme a components:{MuiTypography:{styleOverrides:{root:{"&.MuiTypography-root":{css_goes_here}}}}}
