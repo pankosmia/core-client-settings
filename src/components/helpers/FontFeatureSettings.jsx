@@ -69,7 +69,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
   );
 
   const theme = useTheme();
-  const diffStyle = `color: ${theme.palette.primary.dark};`;
+  const diffStyle = `color: ${theme.palette.info.main};`;
 
   // The ffsArr is received as needed, already filtered.
   const featureSettings = useMemo(
