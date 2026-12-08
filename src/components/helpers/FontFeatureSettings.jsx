@@ -8,6 +8,7 @@ import {
   Typography,
   Tooltip,
 } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import DOMPurify from "dompurify";
 
 export default function FontFeatureSettings(fontFeatureSettingsProps) {
@@ -19,9 +20,9 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
     radioRightMargin,
     radioLeftMargin,
     labelStyle,
-    diffStyle,
     isGraphite,
     ffsArr, // Possible options for the ffsId from fontFeatureSettings from font-detect-rhl
+    minColumnWidth = "32rem", // minimum column width; columns are added as width allows
   } = fontFeatureSettingsProps;
 
   const labelDivStyle = useMemo(
@@ -67,8 +68,10 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
     [],
   );
 
+  const theme = useTheme();
+  const diffStyle = `color: ${theme.palette.info.main};`;
+
   // The ffsArr is received as needed, already filtered.
-  let count = -1;
   const featureSettings = useMemo(
     () =>
       ffsArr.map((font, fontIndex) => (
@@ -85,107 +88,118 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                   .map((category, categoryIndex) => {
                     return (
                       <div key={categoryIndex}>
-                        <h1 style={{ textAlign: "center", color: "purple" }}>
+                        <h1 style={{ textAlign: "center" }}>
                           {fontDisplayName}: {category.name}
                         </h1>
-                        {category.sets.map((sets, setsIndex) => {
-                          return (
-                            <div key={setsIndex}>
-                              {category.sets[setsIndex].set
-                                .filter((item) =>
-                                  isGraphite
-                                    ? item.opentype_render_required !== true
-                                    : item.graphite_render_required !== true,
-                                )
-                                .map((set, setIndex) => {
-                                  return (
-                                    <div key={setIndex}>
-                                      <FormLabel id={set.id}>
-                                        <div style={labelDivStyle}>
-                                          <mark style={labelMarkStyle}>
-                                            <br />
-                                            {set.title}
-                                          </mark>
-                                        </div>
-                                      </FormLabel>
-                                      <RadioGroup
-                                        aria-labelledby={set.id}
-                                        defaultValue={set.default}
-                                        name={set.name}
-                                        value={
-                                          fontSettings.length === 0
-                                            ? set.default
-                                            : fontSettings[++count].value
-                                        }
-                                        onChange={handleChange}
-                                        sx={radioColor}
-                                      >
-                                        {set.options.map(
-                                          (option, optionIndex) => {
-                                            return (
-                                              <div key={optionIndex}>
-                                                <Tooltip
-                                                  title={option.tip}
-                                                  placement={placementDir}
-                                                  slotProps={tooltipPosition}
-                                                  arrow={true}
-                                                >
-                                                  <FormControlLabel
-                                                    sx={{
-                                                      marginRight:
-                                                        radioRightMargin,
-                                                      marginLeft:
-                                                        radioLeftMargin,
-                                                    }}
-                                                    value={option.value}
-                                                    style={{
-                                                      fontFeatureSettings:
-                                                        '"' +
-                                                        set.name +
-                                                        '" ' +
-                                                        option.value,
-                                                      MozFontFeatureSettings:
-                                                        '"' +
-                                                        set.name +
-                                                        '" ' +
-                                                        option.value,
-                                                      WebkitFontFeatureSettings:
-                                                        '"' +
-                                                        set.name +
-                                                        '" ' +
-                                                        option.value,
-                                                    }}
-                                                    control={<Radio />}
-                                                    label={
-                                                      <Typography
-                                                        sx={labelStyle}
-                                                      >
-                                                        <div
-                                                          dangerouslySetInnerHTML={{
-                                                            __html:
-                                                              DOMPurify.sanitize(
-                                                                set.label,
-                                                              ).replaceAll(
-                                                                "{diffStyle}",
-                                                                diffStyle,
-                                                              ),
-                                                          }}
-                                                        />
-                                                      </Typography>
-                                                    }
-                                                  />
-                                                </Tooltip>
-                                              </div>
-                                            );
-                                          },
-                                        )}
-                                      </RadioGroup>
-                                    </div>
-                                  );
-                                })}
-                            </div>
-                          );
-                        })}
+                        <div
+                          style={{
+                            display: "grid",
+                            gridTemplateColumns: `repeat(auto-fill, minmax(min(${minColumnWidth}, 100%), 1fr))`,
+                            columnGap: "2rem",
+                            rowGap: "1rem",
+                            alignItems: "start",
+                          }}
+                        >
+                          {category.sets.map((sets, setsIndex) => {
+                            return (
+                              <div key={setsIndex}>
+                                {category.sets[setsIndex].set
+                                  .filter((item) =>
+                                    isGraphite
+                                      ? item.opentype_render_required !== true
+                                      : item.graphite_render_required !== true,
+                                  )
+                                  .map((set, setIndex) => {
+                                    return (
+                                      <div key={setIndex}>
+                                        <FormLabel id={set.id}>
+                                          <div style={labelDivStyle}>
+                                            <mark style={labelMarkStyle}>
+                                              <br />
+                                              {set.title}
+                                            </mark>
+                                          </div>
+                                        </FormLabel>
+                                        <RadioGroup
+                                          aria-labelledby={set.id}
+                                          defaultValue={set.default}
+                                          name={set.name}
+                                          value={
+                                            fontSettings.find(
+                                              (s) => s.name === set.name,
+                                            )?.value ?? set.default
+                                          }
+                                          onChange={handleChange}
+                                          sx={radioColor}
+                                        >
+                                          {set.options.map(
+                                            (option, optionIndex) => {
+                                              return (
+                                                <div key={optionIndex}>
+                                                  <Tooltip
+                                                    title={option.tip}
+                                                    placement={placementDir}
+                                                    slotProps={tooltipPosition}
+                                                    arrow={true}
+                                                  >
+                                                    <FormControlLabel
+                                                      sx={{
+                                                        marginRight:
+                                                          radioRightMargin,
+                                                        marginLeft:
+                                                          radioLeftMargin,
+                                                      }}
+                                                      value={option.value}
+                                                      style={{
+                                                        fontFeatureSettings:
+                                                          '"' +
+                                                          set.name +
+                                                          '" ' +
+                                                          option.value,
+                                                        MozFontFeatureSettings:
+                                                          '"' +
+                                                          set.name +
+                                                          '" ' +
+                                                          option.value,
+                                                        WebkitFontFeatureSettings:
+                                                          '"' +
+                                                          set.name +
+                                                          '" ' +
+                                                          option.value,
+                                                      }}
+                                                      control={<Radio />}
+                                                      label={
+                                                        <Typography
+                                                          sx={labelStyle}
+                                                        >
+                                                          <div
+                                                            dangerouslySetInnerHTML={{
+                                                              __html:
+                                                                DOMPurify.sanitize(
+                                                                  set.label.replaceAll(
+                                                                    "{diffStyle}",
+                                                                    () =>
+                                                                      diffStyle,
+                                                                  ),
+                                                                ),
+                                                            }}
+                                                          />
+                                                        </Typography>
+                                                      }
+                                                    />
+                                                  </Tooltip>
+                                                </div>
+                                              );
+                                            },
+                                          )}
+                                        </RadioGroup>
+                                      </div>
+                                    );
+                                  })}
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     );
                   })}
@@ -195,7 +209,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
         </div>
       )),
     [
-      count,
+      minColumnWidth,
       diffStyle,
       ffsArr,
       fontDisplayName,
@@ -231,10 +245,10 @@ FontFeatureSettings.propTypes = {
   radioLeftMargin: PropTypes.string,
   /** Label Style */
   labelStyle: PropTypes.object,
-  /** Difference Style */
-  diffStyle: PropTypes.string,
   /** Is Rendering in Graphite? */
   isGraphite: PropTypes.bool.isRequired,
   /** Array of Font Feature Settings Options */
   ffsArr: PropTypes.array.isRequired,
+  /** Minimum column width for option sets */
+  minColumnWidth: PropTypes.string,
 };

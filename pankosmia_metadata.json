@@ -240,6 +240,12 @@
     "rtl": {
       "en": "Right-to-left (RTL)",
       "fr": "Droite à gauche (RTL)"
+    },
+    "font_weight": {
+      "en": "Weight"
+    },
+    "font_weight_regular": {
+      "en": "Regular"
     }
   }
 }

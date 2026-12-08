@@ -1,29 +1,14 @@
 import { useContext, useState } from "react";
-
 import PropTypes from "prop-types";
-import {
-  Grid,
-  Box,
-  InputLabel,
-  MenuItem,
-  FormControl,
-  Select,
-  Stack,
-  TextareaAutosize,
-  Tooltip,
-} from "@mui/material";
+import { Stack, Tooltip } from "@mui/material";
 import RestoreIcon from "@mui/icons-material/Restore";
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext as I18nContext } from "pankosmia-rcl";
-
 import { useDetectDir } from "font-detect-rhl";
+import FontFamilyWeightSelect from "./FontFamilyWeightSelect";
+import HighlightedPreview from "./HighlightedPreview";
 
-import FontMenuItem from "./FontMenuItem";
-import sx from "./Selection.styles";
-
-export default function BlendedFontHebrewSelection(
-  blendedFontHebrewSelectionProps,
-) {
+export default function BlendedFontHebrewSelection(props) {
   const { i18nRef } = useContext(I18nContext);
   const {
     selectedHebrewFontClassSubstr,
@@ -31,39 +16,29 @@ export default function BlendedFontHebrewSelection(
     hebrewFontName,
     setHebrewFontName,
     webFontsHebrew,
+    hebrewFontDisplayName,
+    setHebrewFontDisplayName,
     unicodeRanges,
     adjSelectedFontClass,
     isHebrewDefault,
     handleClickHebrew,
-  } = blendedFontHebrewSelectionProps;
+  } = props;
 
   // Example text
   const [exampleHebrew, setExampleHebrew] = useState(
-    "וַיֹּ֣אמֶר אֱלֹהִ֗ים יִקָּו֨וּ הַמַּ֜יִם מִתַּ֤חַת הַשָּׁמַ֙יִם֙ אֶל־מָק֣וֹם אֶחָ֔ד וְתֵרָאֶ֖ה הַיַּבָּשָׁ֑ה וַֽיְהִי־כֵֽן׃",
+    "שֹׁ אֶ֒ וֹ וֺ אׄ אׅ רוּחַ",
   );
 
   /** Set SELECTED:
    *    - font class name substrings
    *    - font name
    */
-  const handleChangeHebrew = (event) => {
-    setSelectedHebrewFontClassSubstr(event.target.value);
-    const hebrewName = webFontsHebrew
-      .filter((font) => font.id === event.target.value)
-      .map((font, index) => font.name);
-    setHebrewFontName(hebrewName);
+  const handleSelectHebrew = (id) => {
+    const font = webFontsHebrew.filter((f) => f.id === id);
+    setSelectedHebrewFontClassSubstr(id);
+    setHebrewFontDisplayName(font.map((f) => f.display_name));
+    setHebrewFontName(font.map((f) => f.name));
   };
-
-  const fontMenuItemProps = {
-    adjSelectedFontClass,
-  };
-
-  /** Build dropdown menus */
-  const WebFontsSelectableHebrew = webFontsHebrew.map((font, index) => (
-    <MenuItem key={index} value={font.id} dense>
-      <FontMenuItem font={font} {...fontMenuItemProps} />
-    </MenuItem>
-  ));
 
   const unicodeRangeHebrew =
     selectedHebrewFontClassSubstr === ""
@@ -82,8 +57,8 @@ export default function BlendedFontHebrewSelection(
     setExampleHebrew(result);
   };
 
-  const hebrewFontSize = "200%";
-  const hebrewLineHeight = "1.4";
+  const hebrewFontSize = "100%";
+  const hebrewLineHeight = "normal";
 
   const exampleHebrewDir = useDetectDir({
     text: exampleHebrew,
@@ -94,82 +69,44 @@ export default function BlendedFontHebrewSelection(
   const showHebrewTextArea = selectedHebrewFontClassSubstr.length !== 0;
 
   return (
-    <Grid container spacing={2}>
-      <Grid size={12} color="secondary" sx={{ borderTop: 1 }}>
-        <div className={adjSelectedFontClass} style={{ fontSize: "100%" }}>
-          <Stack direction="row">
-            <FormControl
-              fullWidth
-              style={{ maxWidth: 400, minWidth: 400 }}
-              size="small"
-            >
-              <InputLabel
-                shrink={true}
-                id="select-hebrew-font-label"
-                htmlFor="select-hebrew-font-id"
-                sx={sx.inputLabel}
-              >
-                {doI18n(
-                  "pages:core-settings:select_hebrewscriptfont",
-                  i18nRef.current,
-                )}
-              </InputLabel>
-              <Select
-                variant="outlined"
-                labelId="select-hebrew-font-label"
-                name="select-hebrew-font-name"
-                inputProps={{
-                  id: "select-hebrew-font-id",
-                }}
-                displayEmpty={true}
-                value={selectedHebrewFontClassSubstr}
-                label={doI18n(
-                  "pages:core-settings:select_hebrewscriptfont",
-                  i18nRef.current,
-                )}
-                onChange={handleChangeHebrew}
-                sx={sx.select}
-              >
-                {WebFontsSelectableHebrew}
-              </Select>
-            </FormControl>
-            {!isHebrewDefault && (
-              <Tooltip title="Ezra SIL" placement="right" arrow>
-                <RestoreIcon
-                  color="secondary"
-                  sx={{ cursor: "pointer" }}
-                  style={{ paddingLeft: "9px", margin: "auto 0" }}
-                  onClick={handleClickHebrew}
-                />
-              </Tooltip>
-            )}
-          </Stack>
-        </div>
-      </Grid>
-      <Grid size={12}>
-        <Box sx={{ padding: "10pt 0 5pt 20pt" }}>
-          {showHebrewTextArea && (
-            <TextareaAutosize
-              minRows={2}
-              id="exampleHebrew"
-              type="text"
-              onChange={handleExampleHebrew}
-              name="exampleHebrew"
+    <Stack spacing={3}>
+      <FontFamilyWeightSelect
+        webFonts={webFontsHebrew}
+        selectedId={selectedHebrewFontClassSubstr}
+        onSelect={handleSelectHebrew}
+        idPrefix="select-hebrew"
+        fontLabel={doI18n(
+          "pages:core-settings:select_hebrewscriptfont",
+          i18nRef.current,
+        )}
+        adjSelectedFontClass={adjSelectedFontClass}
+      >
+        {!isHebrewDefault && (
+          <Tooltip title="Ezra SIL" placement="right" arrow>
+            <RestoreIcon
               color="secondary"
-              style={{
-                fontFamily: hebrewFontName,
-                fontSize: hebrewFontSize,
-                lineHeight: hebrewLineHeight,
-                width: "50%",
-                direction: exampleHebrewDir,
-              }}
-              value={showHebrewTextArea && exampleHebrew}
+              sx={{ cursor: "pointer" }}
+              style={{ paddingLeft: "9px", margin: "auto 0" }}
+              onClick={handleClickHebrew}
             />
-          )}
-        </Box>
-      </Grid>
-      <br />
-    </Grid>
+          </Tooltip>
+        )}
+      </FontFamilyWeightSelect>
+
+      {showHebrewTextArea && (
+        <HighlightedPreview
+          id="exampleHebrew"
+          value={exampleHebrew}
+          onChange={handleExampleHebrew}
+          fontFamily={hebrewFontName}
+          fontSize={hebrewFontSize}
+          lineHeight={hebrewLineHeight}
+          direction={exampleHebrewDir}
+          defaultHeight="clamp(2.75rem, 3.5vh, 2.75rem)"
+          defaultMinHeight="2.75rem"
+        />
+      )}
+    </Stack>
   );
 }
 
@@ -182,6 +119,10 @@ BlendedFontHebrewSelection.propTypes = {
   hebrewFontName: PropTypes.string,
   /** Set Hebrew Font Name */
   setHebrewFontName: PropTypes.func.isRequired,
+  /** Hebrew Font Display Name */
+  hebrewFontDisplayName: PropTypes.array,
+  /** Set Hebrew Font Display Name */
+  setHebrewFontDisplayName: PropTypes.func.isRequired,
   /** Available Hebrew Fonts */
   webFontsHebrew: PropTypes.array.isRequired,
   /** Unicode ranges for RegEx by script type for editable examples */

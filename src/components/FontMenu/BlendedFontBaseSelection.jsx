@@ -1,32 +1,24 @@
-import { useEffect, useContext, useState } from "react";
-
+import { useEffect, useContext, useMemo, useState, useRef } from "react";
 import PropTypes from "prop-types";
-import {
-  Grid,
-  Box,
-  InputLabel,
-  MenuItem,
-  FormControl,
-  Select,
-  Stack,
-  TextareaAutosize,
-  Tooltip,
-} from "@mui/material";
+import { Box, Stack, Tooltip } from "@mui/material";
 import RestoreIcon from "@mui/icons-material/Restore";
 import { postEmpty } from "pankosmia-lib/http";
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext as I18nContext } from "pankosmia-rcl";
-
 import { useDetectDir } from "font-detect-rhl";
 import { renderToString } from "react-dom/server";
-
-import FontMenuItem from "./FontMenuItem";
-import sx from "./Selection.styles";
+import UsePrevious from "../helpers/UsePrevious";
+import {
+  getAffectedStrings,
+  getFeatureDefaults,
+  LATIN_HIGHLIGHT_RANGE,
+} from "../helpers/featureHighlight";
+import FontFamilyWeightSelect from "./FontFamilyWeightSelect";
+import HighlightedPreview from "./HighlightedPreview";
 import FontFeaturesBase from "./FontFeaturesBase";
+import useRemainingHeight from "../helpers/useRemainingHeight";
 
-export default function BlendedFontBaseSelection(
-  blendedFontBaseSelectionProps,
-) {
+export default function BlendedFontBaseSelection(props) {
   const { i18nRef } = useContext(I18nContext);
   const {
     isGraphite,
@@ -48,7 +40,7 @@ export default function BlendedFontBaseSelection(
     adjSelectedFontClass,
     isBaseDefault,
     handleClickBase,
-  } = blendedFontBaseSelectionProps;
+  } = props;
 
   // Available font font-feature-setting (Ffs) by selection
   const [baseFfsArr, setBaseFfsArr] = useState([]);
@@ -59,138 +51,155 @@ export default function BlendedFontBaseSelection(
   // Font-feature-settings CSS (string for application in css)
   const [baseFfsCss, setBaseFfsCss] = useState("");
 
+  // Active feature
+  const [activeFeature, setActiveFeature] = useState("");
+
+  const [featureOptionsEl, setFeatureOptionsEl] = useState(null);
+  const [optionsMaxHeight, recomputeOptionsHeight] = useRemainingHeight(
+    featureOptionsEl,
+    {
+      bottomGap: 24,
+      min: 160,
+    },
+  );
+
   // Example text
   const [exampleBase, setExampleBase] = useState(
     "Au commencement... / In the beginning...",
   );
 
-  /** Set INITIAL options array (FfsArr) */
+  /** INITIAL options array */
   useEffect(() => {
-    const selectedBaseSettingsArr = ffsArr.filter((item) =>
-      baseFfsId.includes(item.name),
-    );
-    setBaseFfsArr(selectedBaseSettingsArr);
+    setBaseFfsArr(ffsArr.filter((item) => baseFfsId.includes(item.name)));
   }, [ffsArr, baseFfsId]);
 
-  /** Set SELECTED:
-   *    - font class name substrings
-   *    - reset font settings array and css string
-   *    - font display name for font-feature-settings heading
-   *    - font name
-   *    - and where applicable:
-   *        - font-feature-settings id (FfsId)
-   *        - options array (FfsArr)
-   */
-  // Base
-  const handleChangeBase = (event) => {
-    setSelectedBaseFontClassSubstr(event.target.value);
-    setBaseFontSettings([]);
+  // Skips one run of the "which feature changed?" effect after a font change
+  const skipFeatureDiffRef = useRef(false);
+
+  /** Put feature state back to the defaults for the font with this id */
+  const resetFeatureState = (id) => {
+    const settingId = webFontsBase
+      .filter((f) => f.id === id)
+      .map((f) => f.settings_id);
+    const fontFfsArr = ffsArr.filter((item) => settingId.includes(item.name));
+    skipFeatureDiffRef.current = true;
+    setBaseFfsArr(fontFfsArr);
+    setBaseFontSettings(getFeatureDefaults(fontFfsArr, isGraphite));
     setBaseFfsCss("");
-    const selectedBaseSettingId = webFontsBase
-      .filter((font) => font.id === event.target.value)
-      .map((font, index) => font.settings_id);
-    setBaseFfsId(selectedBaseSettingId);
-    const selectedBaseSettingsId = ffsArr.filter((item) =>
-      selectedBaseSettingId.includes(item.name),
-    );
-    setBaseFfsArr(selectedBaseSettingsId);
-    const baseDisplayName = webFontsBase
-      .filter((font) => font.id === event.target.value)
-      .map((font, index) => font.display_name);
-    setBaseFontDisplayName(baseDisplayName);
-    const baseName = webFontsBase
-      .filter((font) => font.id === event.target.value)
-      .map((font, index) => font.name);
-    setBaseFontName(baseName);
+    setActiveFeature("");
   };
 
-  const fontMenuItemProps = {
-    adjSelectedFontClass,
+  /** Font or weight selected (both dropdowns call this with an id) */
+  const handleSelectBase = (id) => {
+    const font = webFontsBase.filter((f) => f.id === id);
+    setSelectedBaseFontClassSubstr(id);
+    setBaseFfsId(font.map((f) => f.settings_id));
+    setBaseFontDisplayName(font.map((f) => f.display_name));
+    setBaseFontName(font.map((f) => f.name));
+    resetFeatureState(id);
   };
-
-  /** Build dropdown menus */
-  const WebFontsSelectableBase = webFontsBase.map((font, index) => (
-    <MenuItem key={index} value={font.id} dense>
-      <FontMenuItem font={font} {...fontMenuItemProps} />
-    </MenuItem>
-  ));
 
   const ffsBaseFontName = baseFontName
     .toString()
     .replace("Pankosmia-", "")
     .replace(/ /g, "_");
 
+  /** Build CSS string and post changed features */
   useEffect(() => {
-    if (baseFontSettings.length !== 0) {
-      const baseFfsJsx = baseFontSettings.map((obj, index) => (
-        <div key={index}>
-          {" "}
-          ~{obj.name}~ {obj.value},
-        </div>
-      ));
-      // convert jsx return to string and remove html tags and attributes (e.g., div's)
-      const baseFfsStr = renderToString(baseFfsJsx)
-        .replace(/(<([^>]+)>)/gi, "")
-        .replace(/~/gm, '"');
-      // remove the last comma, change ~ to "
-      const baseFfsCssStrNext = baseFfsStr
-        .substring(0, baseFfsStr.length - 1)
-        .replace(/~/gm, '"');
-      const nextBaseFfsCssArr = baseFfsCssStrNext.split(",");
-      if (baseFfsCss !== "") {
-        const prevBaseFfsCssArr = baseFfsCss.split(",");
-        for (let i = 0; i < prevBaseFfsCssArr.length; i++) {
-          if (nextBaseFfsCssArr[i] !== prevBaseFfsCssArr[i]) {
-            const ffsStr = renderToString(nextBaseFfsCssArr[i])
-              .replace(" &quot;", "")
-              .replace("&quot; ", "/");
-            postEmpty(
-              `/api/settings/typography-feature/${ffsBaseFontName}/${ffsStr}`,
-            ).then();
-          }
+    if (baseFontSettings.length === 0) return;
+    const jsx = baseFontSettings.map((obj, index) => (
+      <div key={index}>
+        {" "}
+        ~{obj.name}~ {obj.value},
+      </div>
+    ));
+    // convert jsx return to string and remove html tags and attributes (e.g., div's)
+    const str = renderToString(jsx)
+      .replace(/(<([^>]+)>)/gi, "")
+      .replace(/~/gm, '"');
+    // remove the last comma, change ~ to "
+    const next = str.substring(0, str.length - 1).replace(/~/gm, '"');
+    const nextArr = next.split(",");
+    if (baseFfsCss !== "") {
+      const prevArr = baseFfsCss.split(",");
+      for (let i = 0; i < prevArr.length; i++) {
+        if (nextArr[i] !== prevArr[i]) {
+          const ffsStr = renderToString(nextArr[i])
+            .replace(" &quot;", "")
+            .replace("&quot; ", "/");
+          postEmpty(
+            `/api/settings/typography-feature/${ffsBaseFontName}/${ffsStr}`,
+          ).then();
         }
       }
-      setBaseFfsCss(baseFfsCssStrNext);
     }
+    setBaseFfsCss(next);
   }, [baseFfsCss, baseFontSettings, ffsBaseFontName]);
 
-  const unicodeRangeHebrew =
-    selectedHebrewFontClassSubstr === ""
-      ? ""
-      : unicodeRanges
-          .filter((item) => item.name === "Hebrew")
-          .map((script, index) => script.unicode_range);
-  const unicodeRangeGreek =
-    selectedGreekFontClassSubstr === ""
-      ? ""
-      : unicodeRanges
-          .filter((item) => item.name === "Greek")
-          .map((script, index) => script.unicode_range);
-  const unicodeRangeMyanmar =
-    selectedMyanmarFontClassSubstr === ""
-      ? ""
-      : unicodeRanges
-          .filter((item) => item.name === "Myanmar")
-          .map((script, index) => script.unicode_range);
-  const unicodeRangeArabicUrdu =
-    selectedArabicUrduFontClassSubstr === ""
-      ? ""
-      : unicodeRanges
-          .filter((item) => item.name === "Arabic/Urdu")
-          .map((script, index) => script.unicode_range);
+  /** Find the feature that was just changed */
+  const prevSettings = UsePrevious(baseFontSettings);
+  useEffect(() => {
+    if (skipFeatureDiffRef.current) {
+      skipFeatureDiffRef.current = false;
+      return;
+    }
+    if (!baseFontSettings.length) return;
+    const baseline =
+      prevSettings && prevSettings.length
+        ? prevSettings
+        : getFeatureDefaults(baseFfsArr, isGraphite);
+    const changed = baseFontSettings.find((s, i) => {
+      const before = baseline[i];
+      return (
+        before &&
+        before.name === s.name &&
+        String(before.value) !== String(s.value)
+      );
+    });
+    if (changed) setActiveFeature(changed.name);
+  }, [baseFontSettings, prevSettings, baseFfsArr, isGraphite]);
 
-  const regexBase = RegExp(
-    `[${unicodeRangeHebrew}${unicodeRangeGreek}${unicodeRangeMyanmar}${unicodeRangeArabicUrdu}]`,
-    "ugm",
-  );
+  /** Unicode range for a script, or "" when that script uses the base font */
+  const rangeFor = (scriptName, selectedId) =>
+    String(selectedId ?? "") === ""
+      ? ""
+      : unicodeRanges
+          .filter((item) => item.name === scriptName)
+          .map((script) => script.unicode_range)
+          .join("");
+
+  /** Scripts with their own font are removed from the base example text */
+  const excludedRanges = [
+    rangeFor("Hebrew", selectedHebrewFontClassSubstr),
+    rangeFor("Greek", selectedGreekFontClassSubstr),
+    rangeFor("Myanmar", selectedMyanmarFontClassSubstr),
+    rangeFor("Arabic/Urdu", selectedArabicUrduFontClassSubstr),
+  ].join("");
+
+  const regexBase = excludedRanges
+    ? RegExp(`[${excludedRanges}]`, "ugm")
+    : null;
 
   const handleExampleBase = (event) => {
-    const result = event.target.value.replace(regexBase, "");
-    setExampleBase(result);
+    const value = event.target.value;
+    setExampleBase(regexBase ? value.replace(regexBase, "") : value);
   };
 
-  const baseFontSize = "150%"; //old Fallback used to be 125%. Check 150%.
-  const baseLineHeight = "1.2"; //old Fallback used to be 1.4. Check 1.2.
+  const baseFontSize = "100%"; //old Fallback used to be 125%. Check 150%.
+  const baseLineHeight = "normal"; //old Fallback used to be 1.4. Check 1.2.
+
+  const highlightStrings = useMemo(
+    () =>
+      getAffectedStrings(
+        baseFfsArr,
+        isGraphite,
+        activeFeature,
+        LATIN_HIGHLIGHT_RANGE,
+      ),
+    [baseFfsArr, isGraphite, activeFeature],
+  );
+
+  const MATCH_NOTHING = /[^\s\S]/gu; // "a character that is neither whitespace nor non-whitespace": no such character exists
 
   const fontFeaturesBaseProps = {
     baseFontSettings, // [] then default then selected
@@ -202,8 +211,9 @@ export default function BlendedFontBaseSelection(
     lineHeight: baseLineHeight,
     isGraphite,
     ffsArr: baseFfsArr, // Options
-    exampleRegex: regexBase,
+    exampleRegex: regexBase || MATCH_NOTHING,
     setExampleBase,
+    optionsContainer: featureOptionsEl,
   };
 
   const exampleBaseDir = useDetectDir({
@@ -211,7 +221,6 @@ export default function BlendedFontBaseSelection(
     isMarkup: false,
     ratioThreshold: 0.51,
   });
-
   const showBaseFeatures = baseFfsArr.length > 0;
 
   // Add Gentium if "baseFontName" is not 'Pankosmia-Gentium' or 'Pankosmia-Gentium Book'.
@@ -222,78 +231,61 @@ export default function BlendedFontBaseSelection(
     : `${baseFontName}, 'Pankosmia-Gentium'`;
 
   return (
-    <Grid container spacing={2}>
-      <Grid size={12}>
-        <div className={adjSelectedFontClass} style={{ fontSize: "100%" }}>
-          <Stack direction="row">
-            <FormControl
-              fullWidth
-              style={{ maxWidth: 400, minWidth: 400 }}
-              size="small"
-            >
-              <InputLabel
-                id="select-base-font-label"
-                htmlFor="select-base-font-id"
-                sx={sx.inputLabel}
-              >
-                {doI18n("pages:core-settings:base_font", i18nRef.current)}
-              </InputLabel>
-              <Select
-                variant="outlined"
-                labelId="select-base-font-label"
-                name="select-base-font-name"
-                inputProps={{
-                  id: "select-base-font-id",
-                }}
-                value={selectedBaseFontClassSubstr}
-                label={doI18n("pages:core-settings:base_font", i18nRef.current)}
-                onChange={handleChangeBase}
-                sx={sx.select}
-              >
-                {WebFontsSelectableBase}
-              </Select>
-            </FormControl>
-            {!isBaseDefault && (
-              <Tooltip title="Gentium" placement="right" arrow>
-                <RestoreIcon
-                  color="secondary"
-                  sx={{ cursor: "pointer" }}
-                  style={{ paddingLeft: "9px", margin: "auto 0" }}
-                  onClick={handleClickBase}
-                />
-              </Tooltip>
-            )}
-            {showBaseFeatures && (
+    <Stack spacing={3}>
+      <FontFamilyWeightSelect
+        webFonts={webFontsBase}
+        selectedId={selectedBaseFontClassSubstr}
+        onSelect={handleSelectBase}
+        idPrefix="select-base"
+        fontLabel={doI18n("pages:core-settings:base_font", i18nRef.current)}
+        adjSelectedFontClass={adjSelectedFontClass}
+        weightChildren={
+          showBaseFeatures && (
+            <Box sx={{ display: "flex", alignItems: "center" }}>
               <FontFeaturesBase {...fontFeaturesBaseProps} />
-            )}
-          </Stack>
-        </div>
-        <Grid size={12}>
-          <Box sx={{ padding: "10pt 0 5pt 20pt" }}>
-            <TextareaAutosize
-              minRows={2}
-              id="exampleBase"
-              type="text"
-              onChange={handleExampleBase}
-              name="exampleBase"
+            </Box>
+          )
+        }
+      >
+        {!isBaseDefault && (
+          <Tooltip title="Gentium" placement="right" arrow>
+            <RestoreIcon
               color="secondary"
-              style={{
-                fontFamily: baseExampleFontName,
-                fontSize: baseFontSize,
-                lineHeight: baseLineHeight,
-                width: "50%",
-                direction: exampleBaseDir,
-                fontFeatureSettings: baseFfsCss,
-                MozFontFeatureSettings: baseFfsCss,
-                WebkitFontFeatureSettings: baseFfsCss,
+              sx={{ cursor: "pointer" }}
+              style={{ paddingLeft: "9px", margin: "auto 0" }}
+              onClick={() => {
+                handleClickBase();
+                resetFeatureState("Pankosmia-Gentium");
               }}
-              value={exampleBase}
             />
-          </Box>
-        </Grid>
-      </Grid>
-      <br />
-    </Grid>
+          </Tooltip>
+        )}
+      </FontFamilyWeightSelect>
+      <HighlightedPreview
+        id="exampleBase"
+        value={exampleBase}
+        onChange={handleExampleBase}
+        fontFamily={baseFontName}
+        fontSize={baseFontSize}
+        lineHeight={baseLineHeight}
+        direction={exampleBaseDir}
+        fontFeatureSettings={baseFfsCss}
+        highlightStrings={highlightStrings}
+        onResize={recomputeOptionsHeight}
+        defaultHeight="clamp(6.25rem, 9vh, 6.25rem)"
+        defaultMinHeight="6.25rem"
+      />
+      {/* Feature options appear here when "+" is clicked */}
+      <Box
+        ref={setFeatureOptionsEl}
+        sx={{
+          maxHeight: optionsMaxHeight ?? "40vh",
+          overflowY: "auto",
+          overscrollBehavior: "contain", // scrolling past the end doesn't scroll the page
+          pr: 1,
+        }}
+      />
+    </Stack>
   );
 }
 
@@ -301,17 +293,32 @@ BlendedFontBaseSelection.propTypes = {
   /** Is Rendering in Graphite? */
   isGraphite: PropTypes.bool.isRequired,
   /** Selected Base Font Class Substring */
-  selectedBaseFontClassSubstr: PropTypes.string,
+  selectedBaseFontClassSubstr: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+  ]),
   /** Set Selected Base Font Class Substring */
   setSelectedBaseFontClassSubstr: PropTypes.func.isRequired,
   /** Selected Hebrew Font Class Substring */
-  selectedHebrewFontClassSubstr: PropTypes.string,
+  selectedHebrewFontClassSubstr: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+  ]),
   /** Selected Greek Font Class Substring */
-  selectedGreekFontClassSubstr: PropTypes.string,
+  selectedGreekFontClassSubstr: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+  ]),
   /** Selected Myanmar Font Class Substring */
-  selectedMyanmarFontClassSubstr: PropTypes.string,
+  selectedMyanmarFontClassSubstr: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+  ]),
   /** Selected ArabicUrdu Font Class Substring */
-  selectedArabicUrduFontClassSubstr: PropTypes.string,
+  selectedArabicUrduFontClassSubstr: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+  ]),
   /** Base Font Name */
   baseFontName: PropTypes.string,
   /** Set Base Font Name */
@@ -319,11 +326,11 @@ BlendedFontBaseSelection.propTypes = {
   /** Available Base Fonts */
   webFontsBase: PropTypes.array.isRequired,
   /** Font-feature-settings (Ffs) id for settings lookup */
-  baseFfsId: PropTypes.array.isRequired,
+  baseFfsId: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
   /** Set Font-feature-settings (Ffs) id for settings lookup */
   setBaseFfsId: PropTypes.func.isRequired,
   /** Font Display Name for font-feature-settings heading */
-  baseFontDisplayName: PropTypes.array.isRequired,
+  baseFontDisplayName: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
   /** Set Font Display Name for font-feature-settings heading */
   setBaseFontDisplayName: PropTypes.func.isRequired,
   /** Font Feature Settings Array (Options)*/

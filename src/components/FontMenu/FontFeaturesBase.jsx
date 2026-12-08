@@ -1,18 +1,9 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
-
+import { createPortal } from "react-dom";
 import PropTypes from "prop-types";
-import {
-  Box,
-  ClickAwayListener,
-  FormControl,
-  createTheme,
-  ThemeProvider,
-  Grid,
-} from "@mui/material";
-import AddCircleIcon from "@mui/icons-material/AddCircle";
+import { ThemeProvider, useTheme } from "@mui/material/styles";
 import { renderToString } from "react-dom/server";
 import { useDetectDir } from "font-detect-rhl";
-
 import FontFeatureDefaults from "../helpers/FontFeatureDefaults";
 import RadioLabelText from "../helpers/RadioLabelText";
 import FontFeatureSettings from "../helpers/FontFeatureSettings";
@@ -30,6 +21,7 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
     ffsArr, // Options
     exampleRegex,
     setExampleBase, // Example text
+    optionsContainer,
   } = fontFeaturesBaseProps;
 
   const [open, setOpen] = useState(false);
@@ -58,25 +50,6 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
       window.removeEventListener("resize", handleWindowResize);
     };
   }, [handleWindowResize]);
-
-  const styles = {
-    position: "fixed",
-    top: 49,
-    right: 250,
-    zIndex: 1,
-    border: "1px solid purple",
-    p: 1,
-    bgcolor: "background.paper",
-    backgroundColor: "whitesmoke",
-    borderRadius: "8px",
-    maxHeight: maxWindowHeight,
-    maxWidth: maxWindowWidth,
-    overflow: "scroll",
-  };
-
-  // The diffStyle constant is for emphasis in Awami Nastliq labels.
-  // eslint-disable-next-line no-unused-vars
-  const diffStyle = "color: purple;";
 
   const fontSettingsArrProps = {
     ffsArr,
@@ -158,36 +131,17 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
     }
   }, [labelDir]);
 
+  const outerTheme = useTheme();
+
   const theme = useMemo(
-    () =>
-      createTheme({
-        typography: {
-          fontFamily: ['"' + fontName + '"'].join(","),
-        },
-        box: {
-          dir: labelDir,
-          textAlign: placementDir,
-        },
-        components: {
-          MuiTooltip: {
-            styleOverrides: {
-              tooltip: {
-                fontSize: ".85em",
-                color: "purple",
-                backgroundColor: "#dcdcdc",
-                border: "1px solid black",
-                fontFamily: "sans-serif",
-                "& .MuiTooltip-arrow": {
-                  "&::before": {
-                    backgroundColor: "purple",
-                  },
-                },
-              },
-            },
-          },
-        },
-      }),
-    [labelDir, placementDir, fontName],
+    () => ({
+      ...outerTheme,
+      typography: {
+        ...outerTheme.typography,
+        fontFamily: `"${fontName}"`,
+      },
+    }),
+    [outerTheme, fontName],
   );
 
   // This sx is the same as adding to const theme a components:{MuiTypography:{styleOverrides:{root:{"&.MuiTypography-root":{css_goes_here}}}}}
@@ -199,6 +153,21 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
     [fontSize, lineHeight],
   );
 
+  useEffect(() => {
+    if (!optionsContainer) return;
+
+    const previousDir = optionsContainer.getAttribute("dir");
+    optionsContainer.setAttribute("dir", labelDir);
+
+    return () => {
+      if (previousDir === null) {
+        optionsContainer.removeAttribute("dir");
+      } else {
+        optionsContainer.setAttribute("dir", previousDir);
+      }
+    };
+  }, [optionsContainer, labelDir]);
+
   const fontFeatureSettingsProps = {
     fontDisplayName,
     fontSettings: baseFontSettings,
@@ -207,44 +176,19 @@ export default function FontFeaturesBase(fontFeaturesBaseProps) {
     radioRightMargin,
     radioLeftMargin,
     labelStyle,
-    diffStyle,
     isGraphite,
     ffsArr,
   };
 
-  const DrawerList = (
-    <FormControl style={{ direction: labelDir }}>
-      <Grid container sx={{ maxWidth: 500 }}>
-        <Grid item>
-          <div style={{ marginRight: 25, marginLeft: 25 }}>
-            <FontFeatureSettings {...fontFeatureSettingsProps} />
-          </div>
-        </Grid>
-      </Grid>
-    </FormControl>
-  );
-
   return (
     <>
-      <ClickAwayListener onClickAway={handleClickAway}>
-        <Box
-          sx={{ position: "relative", display: "flex", alignItems: "center" }}
-        >
-          <AddCircleIcon
-            color="secondary"
-            sx={{ cursor: "pointer" }}
-            style={{ paddingLeft: "9px", margin: "auto 0" }}
-            onClick={handleClick}
-          />
-          {open ? (
-            <ThemeProvider theme={theme}>
-              <div dir={labelDir} style={{ textAlign: placementDir }}>
-                <Box sx={styles}>{DrawerList}</Box>
-              </div>
-            </ThemeProvider>
-          ) : null}
-        </Box>
-      </ClickAwayListener>
+      <ThemeProvider theme={theme}>
+        {optionsContainer &&
+          createPortal(
+            <FontFeatureSettings {...fontFeatureSettingsProps} />,
+            optionsContainer,
+          )}
+      </ThemeProvider>
     </>
   );
 }
@@ -272,4 +216,8 @@ FontFeaturesBase.propTypes = {
   exampleRegex: PropTypes.func.isRequired,
   /** Set Example Base Text */
   setExampleBase: PropTypes.func.isRequired,
+  /** DOM element the feature options are portaled into (null until mounted) */
+  optionsContainer: PropTypes.instanceOf(
+    typeof Element === "undefined" ? Object : Element,
+  ),
 };
