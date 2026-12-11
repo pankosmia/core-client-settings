@@ -7,15 +7,29 @@ import {
   PanDialogActionsArray,
 } from "pankosmia-rcl";
 import { useContext, useState } from "react";
-import { getJson } from "pankosmia-lib/http";
+import { postEmpty } from "pankosmia-lib/http";
+import { enqueueSnackbar } from "notistack";
 
 export function DebugButton() {
   const { debugRef } = useContext(debugContext);
   const { i18nRef } = useContext(i18nContext);
   const [open, setOpen] = useState(false);
 
-  const toggleDebug = (ev) => {
-    getJson(`/api/debug/${debugRef.current ? "disable" : "enable"}`).then();
+  const toggleDebug = async () => {
+    const DebugState = await postEmpty(
+      `/api/debug/${debugRef.current ? "disable" : "enable"}`,
+    );
+    if (!DebugState.ok) {
+      const error =
+        typeof DebugState.error === "string"
+          ? DebugState.error
+          : JSON.stringify(DebugState.error);
+
+      enqueueSnackbar(
+        `${doI18n("pages:core-client-settings:errorGet", i18nRef.current)} /api/debug (${DebugState.status}): ${error}`,
+        { variant: "error" },
+      );
+    }
   };
 
   return (
