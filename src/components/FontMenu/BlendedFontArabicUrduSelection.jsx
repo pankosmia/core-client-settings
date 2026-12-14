@@ -247,13 +247,36 @@ export default function BlendedFontArabicUrduSelection(props) {
   // Without Graphite every Awami weight renders as Noto Nastaliq Urdu, so weights don't apply
   const hideWeights = !isGraphite && isAwami;
 
+  const notoNastaliq = doI18n("pages:core-settings:replaced", i18nRef.current);
+  const DEFAULT_FONT = isGraphite
+    ? "Awami Nastaliq"
+    : `Awami Nastaliq ${notoNastaliq}`;
+
   return (
     <Stack spacing={3}>
+      {showArabicUrduTextArea && (
+        <HighlightedPreview
+          id="exampleArabicUrdu"
+          value={exampleArabicUrdu}
+          onChange={handleExampleArabicUrdu}
+          // Preview in Noto Nastaliq Urdu when Awami is replaced (no Graphite)
+          fontFamily={`${arabicUrduPreviewFontName}, 'Pankosmia-Noto Nastaliq Urdu'`}
+          fontSize={arabicUrduFontSize}
+          lineHeight={arabicUrduLineHeight}
+          direction={exampleArabicUrduDir}
+          fontFeatureSettings={arabicUrduFfsCss}
+          highlightStrings={highlightStrings}
+          onResize={recomputeOptionsHeight}
+          defaultHeight="clamp(3.75rem, 6vh, 3.75rem)"
+          defaultMinHeight="3.75rem"
+        />
+      )}
       <FontFamilyWeightSelect
         webFonts={webFontsArabicUrdu}
         selectedId={selectedIdStr}
         onSelect={handleSelectArabicUrdu}
         idPrefix="select-arabic-urdu"
+        defaultFont={DEFAULT_FONT}
         fontLabel={doI18n(
           "pages:core-settings:select_arabicurduscriptfont",
           i18nRef.current,
@@ -331,26 +354,6 @@ export default function BlendedFontArabicUrduSelection(props) {
           </div>
         )}
       </FontFamilyWeightSelect>
-
-      {showArabicUrduTextArea && (
-        <HighlightedPreview
-          id="exampleArabicUrdu"
-          value={exampleArabicUrdu}
-          onChange={handleExampleArabicUrdu}
-          // Preview in Noto Nastaliq Urdu when Awami is replaced (no Graphite)
-          fontFamily={`${arabicUrduPreviewFontName}, 'Pankosmia-Noto Nastaliq Urdu'`}
-          fontSize={arabicUrduFontSize}
-          lineHeight={arabicUrduLineHeight}
-          direction={exampleArabicUrduDir}
-          fontFeatureSettings={arabicUrduFfsCss}
-          highlightStrings={highlightStrings}
-          onResize={recomputeOptionsHeight}
-          defaultHeight="clamp(3.75rem, 6vh, 3.75rem)"
-          defaultMinHeight="3.75rem"
-        />
-      )}
-
-      {/* Feature options appear here when "+" is clicked */}
       <Box
         ref={setFeatureOptionsEl}
         sx={{

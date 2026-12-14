@@ -70,11 +70,25 @@ export default function BlendedFontHebrewSelection(props) {
 
   return (
     <Stack spacing={3}>
+      {showHebrewTextArea && (
+        <HighlightedPreview
+          id="exampleHebrew"
+          value={exampleHebrew}
+          onChange={handleExampleHebrew}
+          fontFamily={hebrewFontName}
+          fontSize={hebrewFontSize}
+          lineHeight={hebrewLineHeight}
+          direction={exampleHebrewDir}
+          defaultHeight="clamp(2.75rem, 3.5vh, 2.75rem)"
+          defaultMinHeight="2.75rem"
+        />
+      )}
       <FontFamilyWeightSelect
         webFonts={webFontsHebrew}
         selectedId={selectedHebrewFontClassSubstr}
         onSelect={handleSelectHebrew}
         idPrefix="select-hebrew"
+        defaultFont="Ezra SIL"
         fontLabel={doI18n(
           "pages:core-settings:select_hebrewscriptfont",
           i18nRef.current,
@@ -92,20 +106,6 @@ export default function BlendedFontHebrewSelection(props) {
           </Tooltip>
         )}
       </FontFamilyWeightSelect>
-
-      {showHebrewTextArea && (
-        <HighlightedPreview
-          id="exampleHebrew"
-          value={exampleHebrew}
-          onChange={handleExampleHebrew}
-          fontFamily={hebrewFontName}
-          fontSize={hebrewFontSize}
-          lineHeight={hebrewLineHeight}
-          direction={exampleHebrewDir}
-          defaultHeight="clamp(2.75rem, 3.5vh, 2.75rem)"
-          defaultMinHeight="2.75rem"
-        />
-      )}
     </Stack>
   );
 }

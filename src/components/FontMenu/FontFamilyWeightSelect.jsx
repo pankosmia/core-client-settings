@@ -7,6 +7,7 @@ import {
   Select,
   Stack,
   Box,
+  FormHelperText,
 } from "@mui/material";
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext as I18nContext } from "pankosmia-rcl";
@@ -28,6 +29,7 @@ export default function FontFamilyWeightSelect(props) {
     selectStyle,
     children, // beside the font dropdown (e.g. restore icon)
     weightChildren, // beside the Weight dropdown (e.g. "+" features); falls back to the font row
+    defaultFont,
   } = props;
 
   const weightText =
@@ -52,6 +54,16 @@ export default function FontFamilyWeightSelect(props) {
   };
 
   const formStyle = { width: "100%", maxWidth: 400 };
+
+  const defaultEntry = webFonts.find(
+    (f) => f.family === defaultFont && f.weight === "Regular",
+  );
+  const defaultFontName = defaultEntry?.display_name ?? defaultFont;
+
+  const DEFAULT_FONT = doI18n(
+    "pages:core-settings:default_is",
+    i18nRef.current,
+  ).replace("{{font}}", defaultFontName);
 
   return (
     <Stack className={adjSelectedFontClass} style={{ fontSize: "100%" }}>
@@ -84,6 +96,7 @@ export default function FontFamilyWeightSelect(props) {
                 </MenuItem>
               ))}
             </Select>
+            <FormHelperText id={`default-font`}>{DEFAULT_FONT}</FormHelperText>
           </FormControl>
           {children}
           {!showWeights && weightChildren}
@@ -115,6 +128,12 @@ export default function FontFamilyWeightSelect(props) {
                   </MenuItem>
                 ))}
               </Select>
+              <FormHelperText id={`default-font`}>
+                {doI18n(
+                  "pages:core-settings:default_is_regular",
+                  i18nRef.current,
+                )}
+              </FormHelperText>
             </FormControl>
             {weightChildren}
           </Box>

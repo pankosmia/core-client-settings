@@ -232,11 +232,26 @@ export default function BlendedFontBaseSelection(props) {
 
   return (
     <Stack spacing={3}>
+      <HighlightedPreview
+        id="exampleBase"
+        value={exampleBase}
+        onChange={handleExampleBase}
+        fontFamily={baseFontName}
+        fontSize={baseFontSize}
+        lineHeight={baseLineHeight}
+        direction={exampleBaseDir}
+        fontFeatureSettings={baseFfsCss}
+        highlightStrings={highlightStrings}
+        onResize={recomputeOptionsHeight}
+        defaultHeight="clamp(6.25rem, 9vh, 6.25rem)"
+        defaultMinHeight="6.25rem"
+      />
       <FontFamilyWeightSelect
         webFonts={webFontsBase}
         selectedId={selectedBaseFontClassSubstr}
         onSelect={handleSelectBase}
         idPrefix="select-base"
+        defaultFont="Gentium"
         fontLabel={doI18n("pages:core-settings:base_font", i18nRef.current)}
         adjSelectedFontClass={adjSelectedFontClass}
         weightChildren={
@@ -261,21 +276,6 @@ export default function BlendedFontBaseSelection(props) {
           </Tooltip>
         )}
       </FontFamilyWeightSelect>
-      <HighlightedPreview
-        id="exampleBase"
-        value={exampleBase}
-        onChange={handleExampleBase}
-        fontFamily={baseFontName}
-        fontSize={baseFontSize}
-        lineHeight={baseLineHeight}
-        direction={exampleBaseDir}
-        fontFeatureSettings={baseFfsCss}
-        highlightStrings={highlightStrings}
-        onResize={recomputeOptionsHeight}
-        defaultHeight="clamp(6.25rem, 9vh, 6.25rem)"
-        defaultMinHeight="6.25rem"
-      />
-      {/* Feature options appear here when "+" is clicked */}
       <Box
         ref={setFeatureOptionsEl}
         sx={{

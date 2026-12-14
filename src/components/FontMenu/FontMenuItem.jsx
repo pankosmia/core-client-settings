@@ -5,15 +5,12 @@ export default function FontShortlistMenuItem(fontCheckboxItemProps) {
   const { font, adjSelectedFontClass } = fontCheckboxItemProps;
 
   const styles = {
-    hr: {
-      border: "none",
-      height: "0px",
-      borderTop: "1px dotted black",
-    },
     menuItem: {
       width: "100%",
       display: "flex",
-      justifyContent: "space-around",
+      justifyContent: "space-between",
+      alignItems: "center",
+      gap: ".25em",
       color: "DimGray",
     },
   };
@@ -22,30 +19,27 @@ export default function FontShortlistMenuItem(fontCheckboxItemProps) {
 
   return (
     <div style={styles.menuItem}>
-      <div style={styles.menuItem}>
-        <Typography
-          class={adjSelectedFontClass}
-          style={{ fontSize: "100%" }}
-          noWrap
-          variant="body2"
-          component="div"
-        >
-          {font.display_name}
-        </Typography>
-        <hr style={styles.hr} />
-        <Typography
-          style={{
-            fontSize: "100%",
-            fontFamily: font.name,
-            lineHeight: adjHeight,
-          }}
-          noWrap
-          variant="body2"
-          component="div"
-        >
-          {font.example}
-        </Typography>
-      </div>
+      <Typography
+        className={adjSelectedFontClass}
+        style={{ fontSize: "100%" }}
+        noWrap
+        variant="body2"
+        component="div"
+      >
+        {font.display_name}
+      </Typography>
+      <Typography
+        style={{
+          fontSize: "100%",
+          fontFamily: font.name,
+          lineHeight: adjHeight,
+        }}
+        noWrap
+        variant="body2"
+        component="div"
+      >
+        {font.example}
+      </Typography>
     </div>
   );
 }

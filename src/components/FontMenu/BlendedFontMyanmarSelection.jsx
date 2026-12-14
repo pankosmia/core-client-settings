@@ -203,11 +203,28 @@ export default function BlendedFontMyanmarSelection(props) {
 
   return (
     <Stack spacing={3}>
+      {showMyanmarTextArea && (
+        <HighlightedPreview
+          id="exampleMyanmar"
+          value={exampleMyanmar}
+          onChange={handleExampleMyanmar}
+          fontFamily={myanmarFontName}
+          fontSize={myanmarFontSize}
+          lineHeight={myanmarLineHeight}
+          direction={exampleMyanmarDir}
+          fontFeatureSettings={myanmarFfsCss}
+          highlightStrings={highlightStrings}
+          onResize={recomputeOptionsHeight}
+          defaultHeight="clamp(5rem, 7.5vh, 5rem)"
+          defaultMinHeight="5rem"
+        />
+      )}
       <FontFamilyWeightSelect
         webFonts={webFontsMyanmar}
         selectedId={selectedMyanmarFontClassSubstr}
         onSelect={handleSelectMyanmar}
         idPrefix="select-myanmar"
+        defaultFont="Padauk"
         fontLabel={doI18n(
           "pages:core-settings:select_myanmarscriptfont",
           i18nRef.current,
@@ -235,23 +252,6 @@ export default function BlendedFontMyanmarSelection(props) {
           </Tooltip>
         )}
       </FontFamilyWeightSelect>
-      {showMyanmarTextArea && (
-        <HighlightedPreview
-          id="exampleMyanmar"
-          value={exampleMyanmar}
-          onChange={handleExampleMyanmar}
-          fontFamily={myanmarFontName}
-          fontSize={myanmarFontSize}
-          lineHeight={myanmarLineHeight}
-          direction={exampleMyanmarDir}
-          fontFeatureSettings={myanmarFfsCss}
-          highlightStrings={highlightStrings}
-          onResize={recomputeOptionsHeight}
-          defaultHeight="clamp(5rem, 7.5vh, 5rem)"
-          defaultMinHeight="5rem"
-        />
-      )}
-      {/* Feature options appear here when "+" is clicked */}
       <Box
         ref={setFeatureOptionsEl}
         sx={{

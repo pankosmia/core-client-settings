@@ -94,6 +94,11 @@
       "fr": "Remplacé par Noto Nastaliq Urdu si Graphite non est diponible.",
       "id": "Diganti dengan Noto Nastaliq Urdu jika Graphite tidak tersedia."
     },
+    "replaced": {
+      "en": "(replaced with Noto Nastaliq Urdu)",
+      "fr": "(remplacé par Noto Nastaliq Urdu)",
+      "id": "(diganti dengan Noto Nastaliq Urdu)"
+    },
     "replace_noto": {
       "en": "Replaced with Awami Nastaliq when Graphite is available.",
       "fr": "Remplacé par Awami Nastaliq quand Graphite est disponible.",
@@ -104,10 +109,10 @@
       "fr": "Paramètres actuels",
       "id": "Pengaturan Saat Ini"
     },
-    "factory_settings": {
-      "en": "Factory Settings",
-      "fr": "Paramètres d'usine",
-      "id": "Pengaturan Pabrik"
+    "reset_font_selection": {
+      "en": "Reset font selection",
+      "fr": "Réinitialiser la sélection de police",
+      "id": "Atur ulang pilihan font"
     },
     "best_with": {
       "en": "Best with Graphite.",
@@ -246,6 +251,15 @@
     },
     "font_weight_regular": {
       "en": "Regular"
+    },
+    "default_is": {
+      "en": "Default is {{font}}"
+    },
+    "default_is_regular": {
+      "en": "Default is Regular"
+    },
+    "preview": {
+      "en": "Preview"
     }
   }
 }

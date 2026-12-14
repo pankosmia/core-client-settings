@@ -95,7 +95,7 @@ export default function BlendedFontsPage(blendedFontsPageProps) {
         settings_id: "",
         family: "Ezra SIL",
         weight: "Regular",
-        example: "דוּגמָה",
+        example: "רוּחַ",
       },
       {
         display_name: "Ezra SIL SR 2.51",
@@ -104,9 +104,9 @@ export default function BlendedFontsPage(blendedFontsPageProps) {
         settings_id: "",
         family: "Ezra SIL SR",
         weight: "Regular",
-        example: "דוּגמָה",
+        example: "רוּחַ",
       },
-      baseFallback("דוּגמָה"),
+      baseFallback("רוּחַ"),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [baseFallbackLabel],
@@ -247,8 +247,8 @@ export default function BlendedFontsPage(blendedFontsPageProps) {
         id: "Pankosmia-GentiumBook",
         name: "Pankosmia-Gentium Book",
         settings_id: "Gentium",
-        family: "Gentium Book",
-        weight: "Regular",
+        family: "Gentium",
+        weight: "Book",
         example: "ABCabc123",
       },
       {
@@ -750,14 +750,17 @@ export default function BlendedFontsPage(blendedFontsPageProps) {
             {/* span wrapper so the tooltip works and MUI doesn't warn on a disabled button */}
             <span>
               <Button
-                variant="text"
+                variant="outlined"
                 size="small"
                 startIcon={<RestoreIcon />}
                 onClick={handleClickAll}
                 disabled={isAllDefault}
                 sx={{ mt: 1, textTransform: "none" }}
               >
-                reset all to factory settings
+                {doI18n(
+                  "pages:core-settings:reset_font_selection",
+                  i18nRef.current,
+                )}
               </Button>
             </span>
           </Tooltip>

@@ -70,11 +70,25 @@ export default function BlendedFontGreekSelection(props) {
 
   return (
     <Stack spacing={3}>
+      {showGreekTextArea && (
+        <HighlightedPreview
+          id="exampleGreek"
+          value={exampleGreek}
+          onChange={handleExampleGreek}
+          fontFamily={greekFontName}
+          fontSize={greekFontSize}
+          lineHeight={greekLineHeight}
+          direction={exampleGreekDir}
+          defaultHeight="clamp(2.5rem, 3vh, 2.5rem)"
+          defaultMinHeight="2.5rem"
+        />
+      )}
       <FontFamilyWeightSelect
         webFonts={webFontsGreek}
         selectedId={selectedGreekFontClassSubstr}
         onSelect={handleSelectGreek}
         idPrefix="select-greek"
+        defaultFont="Cardo"
         fontLabel={doI18n(
           "pages:core-settings:select_greekscriptfont",
           i18nRef.current,
@@ -92,20 +106,6 @@ export default function BlendedFontGreekSelection(props) {
           </Tooltip>
         )}
       </FontFamilyWeightSelect>
-
-      {showGreekTextArea && (
-        <HighlightedPreview
-          id="exampleGreek"
-          value={exampleGreek}
-          onChange={handleExampleGreek}
-          fontFamily={greekFontName}
-          fontSize={greekFontSize}
-          lineHeight={greekLineHeight}
-          direction={exampleGreekDir}
-          defaultHeight="clamp(2.5rem, 3vh, 2.5rem)"
-          defaultMinHeight="2.5rem"
-        />
-      )}
     </Stack>
   );
 }
