@@ -1,9 +1,12 @@
+/** Feature data filter: hide categories/sets that need the other rendering engine. */
+export const isRenderable = (isGraphite) => (item) =>
+  isGraphite
+    ? item.opentype_render_required !== true
+    : item.graphite_render_required !== true;
+
 // /** Walk font-detect-rhl feature data and call fn(set) for each renderable set. */
 const forEachSet = (ffsArr, isGraphite, fn) => {
-  const renderable = (item) =>
-    isGraphite
-      ? item.opentype_render_required !== true
-      : item.graphite_render_required !== true;
+  const renderable = isRenderable(isGraphite);
   ffsArr.forEach((font) =>
     font.categories.forEach((categories) =>
       categories.category
@@ -16,6 +19,30 @@ const forEachSet = (ffsArr, isGraphite, fn) => {
     ),
   );
 };
+
+/** Text exactly as renderToString would output it (escaped; null/undefined/booleans render nothing). */
+const asRenderedText = (v) =>
+  v == null || typeof v === "boolean"
+    ? ""
+    : String(v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#x27;");
+
+/**
+ * Font-feature-settings CSS string: ` "name" value` entries joined by ",".
+ * Same output as the previous renderToString / ~ replacement approach.
+ */
+export const toFfsCss = (settings) =>
+  settings
+    .map((s) => ` "${asRenderedText(s.name)}" ${asRenderedText(s.value)}`)
+    .join(",");
+
+/** ` "name" value` -> `name/value` for the typography-feature API. */
+export const toFeaturePath = (entry) =>
+  asRenderedText(entry).replace(" &quot;", "").replace("&quot; ", "/");
 
 /** [{name, value}] defaults, same shape FontFeatureDefaults produces. */
 export const getFeatureDefaults = (ffsArr, isGraphite) => {

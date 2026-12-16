@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import DOMPurify from "dompurify";
+import { isRenderable } from "./helpers/featureHighlight";
 
 export default function FontFeatureSettings(fontFeatureSettingsProps) {
   const {
@@ -70,6 +71,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
 
   const theme = useTheme();
   const diffStyle = `color: ${theme.palette.info.main};`;
+  const renderable = isRenderable(isGraphite);
 
   // The ffsArr is received as needed, already filtered.
   const featureSettings = useMemo(
@@ -80,11 +82,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
             return (
               <div key={categoriesIndex}>
                 {font.categories[categoriesIndex].category
-                  .filter((item) =>
-                    isGraphite
-                      ? item.opentype_render_required !== true
-                      : item.graphite_render_required !== true,
-                  )
+                  .filter(renderable)
                   .map((category, categoryIndex) => {
                     return (
                       <div key={categoryIndex}>
@@ -104,11 +102,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                             return (
                               <div key={setsIndex}>
                                 {category.sets[setsIndex].set
-                                  .filter((item) =>
-                                    isGraphite
-                                      ? item.opentype_render_required !== true
-                                      : item.graphite_render_required !== true,
-                                  )
+                                  .filter(renderable)
                                   .map((set, setIndex) => {
                                     return (
                                       <div key={setIndex}>
@@ -134,6 +128,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                                         >
                                           {set.options.map(
                                             (option, optionIndex) => {
+                                              const ffs = `"${set.name}" ${option.value}`;
                                               return (
                                                 <div key={optionIndex}>
                                                   <Tooltip
@@ -150,23 +145,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                                                           radioLeftMargin,
                                                       }}
                                                       value={option.value}
-                                                      style={{
-                                                        fontFeatureSettings:
-                                                          '"' +
-                                                          set.name +
-                                                          '" ' +
-                                                          option.value,
-                                                        MozFontFeatureSettings:
-                                                          '"' +
-                                                          set.name +
-                                                          '" ' +
-                                                          option.value,
-                                                        WebkitFontFeatureSettings:
-                                                          '"' +
-                                                          set.name +
-                                                          '" ' +
-                                                          option.value,
-                                                      }}
+                                                      style={{ fontFeatureSettings: ffs, MozFontFeatureSettings: ffs, WebkitFontFeatureSettings: ffs }}
                                                       control={<Radio />}
                                                       label={
                                                         <Typography

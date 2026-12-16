@@ -5,7 +5,7 @@ import { getAndSetJson, postEmpty, getJson } from "pankosmia-lib/http";
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext, productContext } from "pankosmia-rcl";
 
-import BlendedFontsPage from "./FontMenu/BlendedFontsPage";
+import Fonts from "./Fonts/Fonts";
 import InterfaceTab from "./Interfaces/InterfaceTab";
 import GraphiteTest from "./GraphiteTest";
 import AboutViewServer from "./About/AboutViewServer";
@@ -117,7 +117,7 @@ export default function Settings() {
 
   const isGraphite = GraphiteTest();
 
-  const blendedFontsPageProps = {
+  const FontsProps = {
     fontMenu,
     setFontMenu,
     isGraphite,
@@ -173,7 +173,7 @@ export default function Settings() {
         />
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
-        <BlendedFontsPage {...blendedFontsPageProps} />
+        <Fonts {...FontsProps} />
       </CustomTabPanel>
       {showPlugins && (
         <CustomTabPanel value={value} index={2}>

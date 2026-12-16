@@ -12,7 +12,7 @@ import {
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext as I18nContext } from "pankosmia-rcl";
 import FontMenuItem from "./FontMenuItem";
-import { sortByWeight } from "../helpers/fontFamilies";
+import { sortByWeight } from "./helpers/fontFamilies";
 
 export default function FontFamilyWeightSelect(props) {
   const { i18nRef } = useContext(I18nContext);
@@ -156,4 +156,6 @@ FontFamilyWeightSelect.propTypes = {
   selectStyle: PropTypes.object,
   children: PropTypes.node,
   weightChildren: PropTypes.node,
+  /** Default font family (shown as "Default is ...") */
+  defaultFont: PropTypes.string,
 };

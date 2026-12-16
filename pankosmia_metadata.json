@@ -37,24 +37,24 @@
       "grc": "Διεπαφή",
       "es": "Interfaz"
     },
-    "select_hebrewscript": {
+    "hebrewscript": {
       "en": "Hebrew Script",
       "fr": "Police pour Hébreu",
       "id": "Aksara Ibrani",
       "grc": "Ἑβραϊκὰ γράμματα"
     },
-    "select_greekscript": {
+    "greekscript": {
       "en": "Greek Script Font",
       "fr": "Police pour Grec",
       "id": "Aksara Yunani",
       "grc": "Ἑλληνικὰ γράμματα"
     },
-    "select_myanmarscript": {
+    "myanmarscript": {
       "en": "Myanmar / Kayah Li Script",
       "fr": "Police pour Myanmar / Kayah Li",
       "id": "Aksara Myanmar / Kayah Li"
     },
-    "select_arabicurduscript": {
+    "arabicurduscript": {
       "en": "Arabic / Urdu Script",
       "fr": "Police pour Arabe / Ourdou",
       "id": "Aksara Arab / Urdu",
@@ -66,24 +66,24 @@
       "id": "Fon Dasar",
       "grc": "Ἁλλὰ γράμματα"
     },
-    "select_hebrewscriptfont": {
+    "hebrewscriptfont": {
       "en": "Hebrew Script Font",
       "fr": "Police pour Hébreu",
       "id": "Fon Aksara Ibrani",
       "grc": "Ἑβραϊκὰ γράμματα"
     },
-    "select_greekscriptfont": {
+    "greekscriptfont": {
       "en": "Greek Script Font",
       "fr": "Police pour Grec",
       "id": "Fon Aksara Yunani",
       "grc": "Ἑλληνικὰ γράμματα"
     },
-    "select_myanmarscriptfont": {
+    "myanmarscriptfont": {
       "en": "Myanmar / Kayah Li Script Font",
       "fr": "Police pour Myanmar / Kayah Li",
       "id": "Fon Aksara Myanmar / Kayah Li"
     },
-    "select_arabicurduscriptfont": {
+    "arabicurduscriptfont": {
       "en": "Arabic / Urdu Script Font",
       "fr": "Police pour Arabe / Ourdou",
       "id": "Fon Aksara Arab / Urdu",
@@ -260,6 +260,9 @@
     },
     "preview": {
       "en": "Preview"
+    },
+    "fonts_for_scripts": {
+      "en": "Fonts for scripts"
     }
   }
 }

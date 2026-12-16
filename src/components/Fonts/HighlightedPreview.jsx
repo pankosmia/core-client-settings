@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { Box } from "@mui/material";
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext as I18nContext } from "pankosmia-rcl";
-import { splitByHighlights } from "../helpers/featureHighlight";
+import { splitByHighlights } from "./helpers/featureHighlight";
 
 const NOTCH_OFFSET = 6; // half the label's line height, so the border runs through the label
 
@@ -213,7 +213,6 @@ export default function HighlightedPreview(props) {
 
 HighlightedPreview.propTypes = {
   id: PropTypes.string.isRequired,
-  label: PropTypes.string,
   value: PropTypes.string,
   onChange: PropTypes.func.isRequired,
   fontFamily: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
