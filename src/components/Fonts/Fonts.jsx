@@ -34,21 +34,22 @@ import {
 } from "./helpers/scriptFonts";
 import FontScriptSelection from "./FontScriptSelection";
 import ArabicUrduGraphiteNotice from "./ArabicUrduGraphiteNotice";
+import useSavedFeatures from "./helpers/useSavedFeatures";
 
 const NOTO_NASTALIQ_NAME = "Pankosmia-Noto Nastaliq Urdu";
 
-/** Font class substring, font name, display name, and (Base, Myanmar) Ffs id per script */
+/** Font class substring, font name and display name per script */
 const initialScriptState = () =>
   Object.fromEntries(
-    SCRIPT_KEYS.map((key) => [
-      key,
-      { substr: "", name: [], displayName: [], ffsId: [] },
-    ]),
+    SCRIPT_KEYS.map((key) => [key, { substr: "", name: [], displayName: [] }]),
   );
 
 export default function Fonts({ isGraphite }) {
   const { typographyRef } = useContext(typographyContext);
   const { i18nRef } = useContext(I18nContext);
+
+  // Saved font-feature values (user_settings), common across each family's weights
+  const savedFeatures = useSavedFeatures(typographyRef);
 
   const [scriptState, setScriptState] = useState(initialScriptState);
   const updateScript = useCallback(
@@ -105,9 +106,6 @@ export default function Fonts({ isGraphite }) {
         substr: picked.map((f) => f.id),
         displayName: picked.map((f) => f.display_name),
         name: picked.map((f) => f.name),
-        ...(SCRIPTS[key].ffsIdInParent && {
-          ffsId: picked.map((f) => f.settings_id),
-        }),
       });
     });
 
@@ -147,7 +145,6 @@ export default function Fonts({ isGraphite }) {
     const base = BASE_FONTS.filter((f) => f.id === baseId.toString());
     updateScript("base", {
       substr: baseId,
-      ffsId: base.map((f) => f.settings_id),
       displayName: base.map((f) => f.display_name),
       name: base.map((f) => f.name),
     });
@@ -216,7 +213,6 @@ export default function Fonts({ isGraphite }) {
       substr: d.id,
       displayName: d.display_name,
       name: d.name,
-      ...(SCRIPTS[key].ffsIdInParent && { ffsId: d.settings_id }),
     });
   };
   const handleClickAll = () => {
@@ -417,10 +413,7 @@ export default function Fonts({ isGraphite }) {
                 fonts={fontLists[selectedTab]}
                 selectedId={selectedState.substr}
                 fontName={selectedState.name}
-                fontDisplayName={selectedState.displayName}
-                parentFfsId={
-                  selected.ffsIdInParent ? selectedState.ffsId : undefined
-                }
+                savedFeatures={savedFeatures}
                 onUpdate={(patch) => updateScript(selectedTab, patch)}
                 isGraphite={isGraphite}
                 ffsArr={ffsArr}

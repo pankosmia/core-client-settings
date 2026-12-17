@@ -114,6 +114,11 @@
       "fr": "Réinitialiser la sélection de police",
       "id": "Atur ulang pilihan font"
     },
+    "reset_font_feature_settings": {
+      "en": "Reset {fontFamily} settings",
+      "fr": "Réinitialiser les paramètres de {fontFamily}",
+      "id": "Atur ulang ulang setelan {fontFamily}"
+    },
     "best_with": {
       "en": "Best with Graphite.",
       "fr": "Mieux vu avec Graphite.",
@@ -253,7 +258,7 @@
       "en": "Regular"
     },
     "default_is": {
-      "en": "Default is {{font}}"
+      "en": "Default is {font}"
     },
     "default_is_regular": {
       "en": "Default is Regular"

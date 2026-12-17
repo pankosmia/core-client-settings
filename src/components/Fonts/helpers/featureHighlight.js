@@ -40,10 +40,6 @@ export const toFfsCss = (settings) =>
     .map((s) => ` "${asRenderedText(s.name)}" ${asRenderedText(s.value)}`)
     .join(",");
 
-/** ` "name" value` -> `name/value` for the typography-feature API. */
-export const toFeaturePath = (entry) =>
-  asRenderedText(entry).replace(" &quot;", "").replace("&quot; ", "/");
-
 /** [{name, value}] defaults, same shape FontFeatureDefaults produces. */
 export const getFeatureDefaults = (ffsArr, isGraphite) => {
   const out = [];

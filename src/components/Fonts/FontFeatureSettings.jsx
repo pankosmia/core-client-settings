@@ -14,7 +14,7 @@ import { isRenderable } from "./helpers/featureHighlight";
 
 export default function FontFeatureSettings(fontFeatureSettingsProps) {
   const {
-    fontDisplayName,
+    fontFamilyName,
     fontSettings, // Initially default settings, then options as selected
     handleChange,
     placementDir,
@@ -87,7 +87,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                     return (
                       <div key={categoryIndex}>
                         <h1 style={{ textAlign: "center" }}>
-                          {fontDisplayName}: {category.name}
+                          {fontFamilyName}: {category.name}
                         </h1>
                         <div
                           style={{
@@ -145,7 +145,14 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                                                           radioLeftMargin,
                                                       }}
                                                       value={option.value}
-                                                      style={{ fontFeatureSettings: ffs, MozFontFeatureSettings: ffs, WebkitFontFeatureSettings: ffs }}
+                                                      style={{
+                                                        fontFeatureSettings:
+                                                          ffs,
+                                                        MozFontFeatureSettings:
+                                                          ffs,
+                                                        WebkitFontFeatureSettings:
+                                                          ffs,
+                                                      }}
                                                       control={<Radio />}
                                                       label={
                                                         <Typography
@@ -191,7 +198,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
       minColumnWidth,
       diffStyle,
       ffsArr,
-      fontDisplayName,
+      fontFamilyName,
       fontSettings,
       handleChange,
       isGraphite,
@@ -210,8 +217,8 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
 }
 
 FontFeatureSettings.propTypes = {
-  /** Font Display Name */
-  fontDisplayName: PropTypes.string.isRequired,
+  /** Font Family Name */
+  fontFamilyName: PropTypes.string.isRequired,
   /** Font Settings Array of Objects */
   fontSettings: PropTypes.array.isRequired,
   /** Handle Change Function */

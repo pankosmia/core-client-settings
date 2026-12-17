@@ -32,9 +32,7 @@ const SCRIPT_SETTINGS = {
     previewMinHeight: "6.25rem",
     unicodeRange: "",
     highlightRange: LATIN_HIGHLIGHT_RANGE,
-    ffsIdInParent: true,
     features: {
-      resetMode: "defaults",
       cleanExampleLabels: (str) =>
         str
           .replace("(all letters with capital equivalents)", "")
@@ -68,7 +66,6 @@ const SCRIPT_SETTINGS = {
     unicodeRange:
       "\\u{0600}-\\u{06FF}\\u{0750}-\\u{077F}\\u{FB50}-\\u{FDFF}\\u{FE70}-\\u{FEFF}\\u{08A0}-\\u{08FF}\\u{0870}-\\u{089F}\\u{10EC0}-\\u{10EFF}",
     features: {
-      resetMode: "empty",
       // Removing wdsp and punc for now by using awamiFfsLessPuncAndSpacing.
       optionsOverride: awamiFfsLessPuncAndSpacing,
       boxSx: { pl: "9px" },
@@ -85,8 +82,7 @@ const SCRIPT_SETTINGS = {
     previewMinHeight: "5rem",
     unicodeRange:
       "\\u{1000}-\\u{109F}\\u{AA60}-\\u{AA7F}\\u{A9E0}-\\u{A9FF}\\u{116D0}-\\u{116FF}\\u{A900}-\\u{A92F}",
-    ffsIdInParent: true,
-    features: { resetMode: "defaults" },
+    features: {},
   },
 };
 

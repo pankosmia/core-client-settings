@@ -63,7 +63,7 @@ export default function FontFamilyWeightSelect(props) {
   const DEFAULT_FONT = doI18n(
     "pages:core-settings:default_is",
     i18nRef.current,
-  ).replace("{{font}}", defaultFontName);
+  ).replace("{font}", defaultFontName);
 
   return (
     <Stack className={adjSelectedFontClass} style={{ fontSize: "100%" }}>

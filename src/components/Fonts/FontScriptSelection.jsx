@@ -1,6 +1,7 @@
 import { useContext, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Stack } from "@mui/material";
+import { Box, Button, Stack } from "@mui/material";
+import RestoreIcon from "@mui/icons-material/Restore";
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext as I18nContext } from "pankosmia-rcl";
 import { useDetectDir } from "font-detect-rhl";
@@ -26,11 +27,10 @@ export default function FontScriptSelection(props) {
     fonts,
     selectedId,
     fontName,
-    fontDisplayName,
-    parentFfsId,
     onUpdate,
     isGraphite,
     ffsArr,
+    savedFeatures,
     adjSelectedFontClass,
     isDefault,
     onReset,
@@ -63,13 +63,12 @@ export default function FontScriptSelection(props) {
 
   const ff = useFontFeatures({
     enabled: hasFeatures,
-    resetMode: features?.resetMode,
     fonts,
-    ffsArr,
-    isGraphite,
-    parentFfsId,
     selectedIdStr,
-    fontName,
+    ffsArr,
+    optionsOverride: features?.optionsOverride,
+    isGraphite,
+    savedFeatures,
   });
 
   /** Font or weight selected (both dropdowns call this with an id) */
@@ -79,14 +78,7 @@ export default function FontScriptSelection(props) {
       substr: id,
       displayName: font.map((f) => f.display_name),
       name: font.map((f) => f.name),
-      ...(script.ffsIdInParent && { ffsId: font.map((f) => f.settings_id) }),
     });
-    if (hasFeatures) ff.resetFeatureState(id);
-  };
-
-  const handleRestore = () => {
-    onReset();
-    if (hasFeatures) ff.resetFeatureState(defaultFont.id);
   };
 
   /** Base removes scripts that have their own font; other scripts keep only their own range */
@@ -159,15 +151,15 @@ export default function FontScriptSelection(props) {
               sx={{ display: "flex", alignItems: "center", ...features.boxSx }}
             >
               <FontFeatures
-                fontSettings={ff.fontSettings} // [] then default then selected
-                setFontSettings={ff.setFontSettings}
-                ffsId={ff.ffsId}
+                fontSettings={ff.fontSettings} // [] then saved values then selected
+                onFeatureChange={ff.onFeatureChange}
+                exampleKey={selectedIdStr}
                 fontName={fontName}
-                fontDisplayName={fontDisplayName}
+                fontFamilyName={ff.familyName}
                 fontSize={PREVIEW_FONT_SIZE}
                 lineHeight={PREVIEW_LINE_HEIGHT}
                 isGraphite={isGraphite}
-                ffsArr={features.optionsOverride ?? ff.featureFfsArr} // Options
+                ffsArr={ff.options} // Options
                 exampleRegex={exampleRegex || MATCH_NOTHING}
                 exampleText={script.previewText}
                 cleanExampleLabels={features.cleanExampleLabels}
@@ -180,6 +172,23 @@ export default function FontScriptSelection(props) {
       >
         {extraChildren}
       </FontFamilyWeightSelect>
+      {showFeatures && (
+        <Box>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<RestoreIcon />}
+            onClick={ff.resetFamily}
+            disabled={ff.isFamilyDefault}
+            sx={{ mt: 1, textTransform: "none" }}
+          >
+            {doI18n(
+              "pages:core-settings:reset_font_feature_settings",
+              i18nRef.current,
+            ).replace("{fontFamily}", ff.familyName)}
+          </Button>
+        </Box>
+      )}
       {hasFeatures && (
         <Box
           ref={setFeatureOptionsEl}
@@ -206,21 +215,22 @@ FontScriptSelection.propTypes = {
   selectedId: strOrArr,
   /** Font Name */
   fontName: strOrArr,
-  /** Font Display Name (font-feature-settings heading) */
-  fontDisplayName: strOrArr,
-  /** Ffs id kept by the parent (Base, Myanmar); undefined otherwise */
-  parentFfsId: strOrArr,
   /** Update this script's state in the parent */
   onUpdate: PropTypes.func.isRequired,
   /** Is Rendering in Graphite? */
   isGraphite: PropTypes.bool.isRequired,
   /** All available font-feature-settings */
   ffsArr: PropTypes.array.isRequired,
+  /** Saved feature values ({ read, write }) */
+  savedFeatures: PropTypes.shape({
+    read: PropTypes.func,
+    write: PropTypes.func,
+  }).isRequired,
   /** Selected Font Class */
   adjSelectedFontClass: PropTypes.string.isRequired,
   /** Is this script set to Default? */
   isDefault: PropTypes.bool.isRequired,
-  /** Reset to Default */
+  /** Reset font selection to Default (does not reset feature settings) */
   onReset: PropTypes.func.isRequired,
   /** Base only: ranges of scripts that have their own font */
   excludedRanges: PropTypes.string,

@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useState } from "react";
+import { useCallback, useMemo, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import PropTypes from "prop-types";
 import { ThemeProvider, useTheme } from "@mui/material/styles";
@@ -23,11 +23,11 @@ const RADIO_LAYOUT = {
 
 export default function FontFeatures(props) {
   const {
-    fontSettings, // Selected options (initially default)
-    setFontSettings,
-    ffsId,
+    fontSettings, // Selected options (initially saved values)
+    onFeatureChange,
+    exampleKey, // example text is rebuilt when this changes (font or weight selected)
     fontName,
-    fontDisplayName,
+    fontFamilyName,
     fontSize,
     lineHeight,
     isGraphite,
@@ -39,15 +39,10 @@ export default function FontFeatures(props) {
     optionsContainer,
   } = props;
 
-  const fontSettingsArr = useMemo(
-    () => getFeatureDefaults(ffsArr, isGraphite),
+  const hasOptions = useMemo(
+    () => getFeatureDefaults(ffsArr, isGraphite).length !== 0,
     [ffsArr, isGraphite],
   );
-
-  useEffect(() => {
-    if (fontSettingsArr.length !== 0) setFontSettings(fontSettingsArr);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ffsId]);
 
   // Get radio label text
   const labelJsxText = RadioLabelText({ ffsArr, isGraphite });
@@ -69,25 +64,17 @@ export default function FontFeatures(props) {
   });
 
   useEffect(() => {
-    if (fontSettingsArr.length !== 0) {
+    if (hasOptions) {
       setExample(
         `${exampleText} ${cleanExampleLabels(labelStr.replace(exampleRegex, ""))}`,
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ffsId]);
+  }, [exampleKey]);
 
-  const handleChange = useMemo(
-    () => (event) => {
-      setFontSettings(
-        fontSettings.map((obj) =>
-          obj.name === event.target.name
-            ? { ...obj, value: +event.target.value }
-            : obj,
-        ),
-      );
-    },
-    [fontSettings, setFontSettings],
+  const handleChange = useCallback(
+    (event) => onFeatureChange(event.target.name, +event.target.value),
+    [onFeatureChange],
   );
 
   // Keeps the previous layout if the direction is neither rtl nor ltr
@@ -126,7 +113,7 @@ export default function FontFeatures(props) {
       {optionsContainer &&
         createPortal(
           <FontFeatureSettings
-            fontDisplayName={String(fontDisplayName)}
+            fontFamilyName={fontFamilyName}
             fontSettings={fontSettings}
             handleChange={handleChange}
             {...radioLayout}
@@ -140,18 +127,19 @@ export default function FontFeatures(props) {
   );
 }
 
+const strOrArr = PropTypes.oneOfType([PropTypes.string, PropTypes.array]);
+
 FontFeatures.propTypes = {
-  /** Font Settings (initially default) */
+  /** Font Settings (initially saved values) */
   fontSettings: PropTypes.array.isRequired,
-  /** Set Font Settings */
-  setFontSettings: PropTypes.func.isRequired,
-  /** Font Feature Settings ID */
-  ffsId: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
+  /** Feature changed (name, value) */
+  onFeatureChange: PropTypes.func.isRequired,
+  /** Rebuild the example text when this changes */
+  exampleKey: PropTypes.string,
   /** Font Name */
-  fontName: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
-  /** Font Display Name */
-  fontDisplayName: PropTypes.oneOfType([PropTypes.string, PropTypes.array])
-    .isRequired,
+  fontName: strOrArr,
+  /** Font Family Name (feature settings heading) */
+  fontFamilyName: PropTypes.string.isRequired,
   /** Font Size */
   fontSize: PropTypes.string,
   /** Line Height */
