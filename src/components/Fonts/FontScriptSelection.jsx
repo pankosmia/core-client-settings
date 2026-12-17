@@ -68,7 +68,7 @@ export default function FontScriptSelection(props) {
     fonts,
     selectedIdStr,
     ffsArr,
-    optionsOverride: features?.optionsOverride,
+    suppressedFeatures: features?.suppressedFeatures,
     isGraphite,
     savedFeatures,
   });

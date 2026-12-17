@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getFeatureDefaults, toFfsCss } from "./featureHighlight";
+import {
+  getFeatureDefaults,
+  toFfsCss,
+  withoutFeatures,
+} from "./featureHighlight";
 import { toFeatureFontKey } from "./useSavedFeatures";
 
 const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
@@ -13,7 +17,7 @@ export default function useFontFeatures({
   fonts,
   selectedIdStr,
   ffsArr,
-  optionsOverride,
+  suppressedFeatures,
   isGraphite,
   savedFeatures,
 }) {
@@ -39,10 +43,13 @@ export default function useFontFeatures({
     () => (family ? ffsArr.filter((item) => item.name === family) : []),
     [ffsArr, family],
   );
-  // Options shown (Arabic/Urdu uses a reduced list)
+  // Options shown (minus any suppressed features, e.g. Awami's wdsp and punc)
   const options = useMemo(
-    () => (featureFfsArr.length ? (optionsOverride ?? featureFfsArr) : []),
-    [featureFfsArr, optionsOverride],
+    () =>
+      featureFfsArr.length && suppressedFeatures?.length
+        ? withoutFeatures(featureFfsArr, suppressedFeatures)
+        : featureFfsArr,
+    [featureFfsArr, suppressedFeatures],
   );
 
   const defaults = useMemo(

@@ -1,4 +1,3 @@
-import awamiFfsLessPuncAndSpacing from "../data/awamiFfsLessPuncAndSpacing.json";
 import { BASE_FALLBACK_FAMILY } from "./fontFamilies";
 import { LATIN_HIGHLIGHT_RANGE } from "./featureHighlight";
 
@@ -66,8 +65,8 @@ const SCRIPT_SETTINGS = {
     unicodeRange:
       "\\u{0600}-\\u{06FF}\\u{0750}-\\u{077F}\\u{FB50}-\\u{FDFF}\\u{FE70}-\\u{FEFF}\\u{08A0}-\\u{08FF}\\u{0870}-\\u{089F}\\u{10EC0}-\\u{10EFF}",
     features: {
-      // Removing wdsp and punc for now by using awamiFfsLessPuncAndSpacing.
-      optionsOverride: awamiFfsLessPuncAndSpacing,
+      // Removing wdsp and punc for now (current unicode ranges always result in 'punc 2' (Latin))
+      suppressedFeatures: ["wdsp", "punc"],
       boxSx: { pl: "9px" },
     },
     /** Without Graphite every Awami weight renders as Noto Nastaliq Urdu */

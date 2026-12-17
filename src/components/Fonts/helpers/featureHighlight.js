@@ -135,3 +135,27 @@ export const LATIN_HIGHLIGHT_RANGE =
   "\\u{0030}-\\u{0039}\\u{0041}-\\u{005A}\\u{0061}-\\u{007A}\\u{00C0}-\\u{024F}" +
   "\\u{0250}-\\u{02FF}\\u{0300}-\\u{036F}\\u{1D00}-\\u{1DBF}\\u{1E00}-\\u{1EFF}" +
   "\\u{2C60}-\\u{2C7F}\\u{A720}-\\u{A7FF}\\u{AB30}-\\u{AB6F}";
+
+/**
+ * Feature data without named features (set names).
+ * Set groups and categories left empty are removed too.
+ * This is used in handling Awami removal of wdsp and punc
+ */
+export const withoutFeatures = (ffsArr, names) =>
+  ffsArr.map((font) => ({
+    ...font,
+    categories: font.categories.map((categories) => ({
+      ...categories,
+      category: categories.category
+        .map((category) => ({
+          ...category,
+          sets: category.sets
+            .map((sets) => ({
+              ...sets,
+              set: sets.set.filter((set) => !names.includes(set.name)),
+            }))
+            .filter((sets) => sets.set.length > 0),
+        }))
+        .filter((category) => category.sets.length > 0),
+    })),
+  }));
