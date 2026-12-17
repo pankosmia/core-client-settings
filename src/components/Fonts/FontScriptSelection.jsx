@@ -16,6 +16,7 @@ import {
 import FontFamilyWeightSelect from "./FontFamilyWeightSelect";
 import HighlightedPreview from "./HighlightedPreview";
 import FontFeatures from "./FontFeatures";
+import ConfirmResetDialog from "./ConfirmResetDialog";
 
 const NEUTRAL_SCOPE = " ";
 const MATCH_NOTHING = /[^\s\S]/gu; // "a character that is neither whitespace nor non-whitespace": no such character exists
@@ -50,6 +51,7 @@ export default function FontScriptSelection(props) {
 
   // Example text
   const [example, setExample] = useState(script.previewText);
+  const [isResetFeaturesOpen, setIsResetFeaturesOpen] = useState(false);
 
   // Feature options are portaled into this element, under the preview
   const [featureOptionsEl, setFeatureOptionsEl] = useState(null);
@@ -178,7 +180,7 @@ export default function FontScriptSelection(props) {
             variant="outlined"
             size="small"
             startIcon={<RestoreIcon />}
-            onClick={ff.resetFamily}
+            onClick={() => setIsResetFeaturesOpen(true)}
             disabled={ff.isFamilyDefault}
             sx={{ mt: 1, textTransform: "none" }}
           >
@@ -187,6 +189,14 @@ export default function FontScriptSelection(props) {
               i18nRef.current,
             ).replace("{fontFamily}", ff.familyName)}
           </Button>
+          <ConfirmResetDialog
+            isOpen={isResetFeaturesOpen}
+            onClose={() => setIsResetFeaturesOpen(false)}
+            onConfirm={ff.resetFamily}
+            titleKey="reset_font_settings_title"
+            descriptionKey="reset_font_settings_description"
+            fontFamily={ff.familyName}
+          />
         </Box>
       )}
       {hasFeatures && (

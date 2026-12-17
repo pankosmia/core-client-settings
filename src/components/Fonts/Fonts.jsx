@@ -35,6 +35,7 @@ import {
 import FontScriptSelection from "./FontScriptSelection";
 import ArabicUrduGraphiteNotice from "./ArabicUrduGraphiteNotice";
 import useSavedFeatures from "./helpers/useSavedFeatures";
+import ConfirmResetDialog from "./ConfirmResetDialog";
 
 const NOTO_NASTALIQ_NAME = "Pankosmia-Noto Nastaliq Urdu";
 
@@ -51,6 +52,7 @@ export default function Fonts({ isGraphite }) {
   // Saved font-feature values (user_settings), common across each family's weights
   const savedFeatures = useSavedFeatures(typographyRef);
 
+  const [isResetAllOpen, setIsResetAllOpen] = useState(false);
   const [scriptState, setScriptState] = useState(initialScriptState);
   const updateScript = useCallback(
     (key, patch) =>
@@ -342,7 +344,7 @@ export default function Fonts({ isGraphite }) {
                 variant="outlined"
                 size="small"
                 startIcon={<RestoreIcon />}
-                onClick={handleClickAll}
+                onClick={() => setIsResetAllOpen(true)}
                 disabled={isAllDefault}
                 sx={{ mt: 1, textTransform: "none" }}
               >
@@ -353,6 +355,13 @@ export default function Fonts({ isGraphite }) {
               </Button>
             </span>
           </Tooltip>
+          <ConfirmResetDialog
+            isOpen={isResetAllOpen}
+            onClose={() => setIsResetAllOpen(false)}
+            onConfirm={handleClickAll}
+            titleKey="reset_font_selection_title"
+            descriptionKey="reset_font_selection_description"
+          />
         </Box>
         <List>
           {SCRIPT_KEYS.map((key) => {

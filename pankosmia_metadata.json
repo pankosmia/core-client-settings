@@ -268,6 +268,30 @@
     },
     "fonts_for_scripts": {
       "en": "Fonts for scripts"
+    },
+    "reset_font_selection_title": {
+      "en": "Reset font selection?",
+      "fr": "Réinitialiser sélection de polices ?"
+    },
+    "reset_font_selection_description": {
+      "en": "Fonts and weights will revert to their default values. Fonts settings will remain as they are.",
+      "fr": "Les polices et les poids retourneront à leurs valeurs par défaut. Les paramètres des polices resteront comme ils sont."
+    },
+    "reset_font_settings_title": {
+      "en": "Reset {fontFamily} settings?",
+      "fr": "Réinitialiser paramètres de {fontFamily} ?"
+    },
+    "reset_font_settings_description": {
+      "en": "Font settings will revert to their default values.",
+      "fr": "Les paramètres de la police retourneront à leurs valeurs par défaut."
+    },
+    "reset_cancel": {
+      "en": "Cancel",
+      "fr": "Annuler"
+    },
+    "reset": {
+      "en": "Reset",
+      "fr": "Réinitialiser"
     }
   }
 }
