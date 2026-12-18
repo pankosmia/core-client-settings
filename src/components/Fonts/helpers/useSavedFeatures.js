@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import { postEmpty } from "pankosmia-lib/http";
 
 /** "Pankosmia-Gentium Book" -> "Gentium_Book" (user_settings key and POST path name) */
@@ -6,39 +6,38 @@ export const toFeatureFontKey = (fontName) =>
   String(fontName).replace("Pankosmia-", "").replace(/ /g, "_");
 
 /**
- * Saved font-feature values from user_settings (typographyRef.current.features),
- * cached as { fontKey: { featureName: value } } and kept current as values are written.
+ * Saved font-feature values from user_settings (typographyRef.current.features).
+ * Writes update typographyRef as well as the server, so values survive leaving the page.
  */
 export default function useSavedFeatures(typographyRef) {
-  const cacheRef = useRef(null);
-
-  const getCache = useCallback(() => {
-    if (cacheRef.current) return cacheRef.current;
-    const src = typographyRef.current?.features;
-    if (!src) return {}; // not loaded yet: try again on the next read
-    cacheRef.current = Object.fromEntries(
-      Object.entries(src).map(([fontKey, list]) => [
-        fontKey,
-        Object.fromEntries(list.map((f) => [f.key, f.value])),
-      ]),
-    );
-    return cacheRef.current;
-  }, [typographyRef]);
-
   /** { featureName: value } for one weight ({} if none saved) */
-  const read = useCallback((fontKey) => getCache()[fontKey] ?? {}, [getCache]);
+  const read = useCallback(
+    (fontKey) =>
+      Object.fromEntries(
+        (typographyRef.current?.features?.[fontKey] ?? []).map((f) => [
+          f.key,
+          f.value,
+        ]),
+      ),
+    [typographyRef],
+  );
 
   /** Save one feature value for one weight */
   const write = useCallback(
     (fontKey, name, value) => {
-      const cache = getCache();
-      if (cacheRef.current)
-        cache[fontKey] = { ...cache[fontKey], [name]: value };
+      const typography = typographyRef.current;
+      if (typography) {
+        const features = typography.features ?? (typography.features = {});
+        const list = features[fontKey] ?? [];
+        features[fontKey] = list.some((f) => f.key === name)
+          ? list.map((f) => (f.key === name ? { ...f, value } : f))
+          : [...list, { key: name, value }];
+      }
       postEmpty(
         `/api/settings/typography-feature/${fontKey}/${name}/${value}`,
       ).then();
     },
-    [getCache],
+    [typographyRef],
   );
 
   return useMemo(() => ({ read, write }), [read, write]);
