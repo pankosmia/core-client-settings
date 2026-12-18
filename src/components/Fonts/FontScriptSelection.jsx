@@ -195,6 +195,7 @@ export default function FontScriptSelection(props) {
             onConfirm={ff.resetFamily}
             titleKey="reset_font_settings_title"
             descriptionKey="reset_font_settings_description"
+            resetKey="reset_font_settings_reset"
             fontFamily={ff.familyName}
           />
         </Box>

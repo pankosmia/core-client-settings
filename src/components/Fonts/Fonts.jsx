@@ -361,6 +361,7 @@ export default function Fonts({ isGraphite }) {
             onConfirm={handleClickAll}
             titleKey="reset_font_selection_title"
             descriptionKey="reset_font_selection_description"
+            resetKey="reset_font_selection_reset"
           />
         </Box>
         <List>

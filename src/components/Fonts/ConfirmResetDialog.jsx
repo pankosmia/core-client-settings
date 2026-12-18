@@ -15,6 +15,7 @@ export default function ConfirmResetDialog({
   onConfirm,
   titleKey,
   descriptionKey,
+  resetKey,
   fontFamily = "",
 }) {
   const { i18nRef } = useContext(I18nContext);
@@ -28,7 +29,7 @@ export default function ConfirmResetDialog({
     <PanBasicDialog
       titleLabel={t(titleKey)}
       actionsButtonArray={PanDialogActionsArray({
-        actionLabel: t("reset"),
+        actionLabel: t(resetKey),
         closeFn: onClose,
         closeLabel: t("reset_cancel"),
         actionFn: () => {
@@ -55,6 +56,8 @@ ConfirmResetDialog.propTypes = {
   titleKey: PropTypes.string.isRequired,
   /** i18n key (after "pages:core-settings:") for the description */
   descriptionKey: PropTypes.string.isRequired,
+  /** i18n key (after "pages:core-settings:") for the reset */
+  resetKey: PropTypes.string.isRequired,
   /** Replaces {{fontFamily}} in the title and description */
   fontFamily: PropTypes.string,
 };
