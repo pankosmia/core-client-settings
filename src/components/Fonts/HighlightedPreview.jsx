@@ -1,28 +1,38 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useContext } from "react";
 import PropTypes from "prop-types";
 import { Box } from "@mui/material";
-import { splitByHighlights } from "../helpers/featureHighlight";
+import { doI18n } from "pankosmia-lib/i18n";
+import { i18nContext as I18nContext } from "pankosmia-rcl";
+import { splitByHighlights } from "./helpers/featureHighlight";
 
-export default function HighlightedPreview({
-  id,
-  value,
-  onChange,
-  fontFamily,
-  fontSize,
-  lineHeight,
-  direction,
-  fontFeatureSettings,
-  highlightStrings = [],
-  defaultHeight = "clamp(3.5rem, 6vh, 8rem)",
-  defaultMinHeight = "2.5rem",
-  onResize,
-}) {
+const NOTCH_OFFSET = 6; // half the label's line height, so the border runs through the label
+
+export default function HighlightedPreview(props) {
+  const { i18nRef } = useContext(I18nContext);
+  const {
+    id,
+    value,
+    onChange,
+    fontFamily,
+    fontSize,
+    lineHeight,
+    direction,
+    fontFeatureSettings,
+    highlightStrings = [],
+    defaultHeight = "clamp(3.5rem, 6vh, 8rem)",
+    defaultMinHeight = "2.5rem",
+    onResize,
+  } = props;
+  const label = doI18n("pages:core-settings:preview", i18nRef.current);
   const taRef = useRef(null);
   const backRef = useRef(null);
+  const outlineRef = useRef(null);
+
   const segments = useMemo(
     () => splitByHighlights(value, highlightStrings),
     [value, highlightStrings],
   );
+
   const syncScroll = () => {
     if (backRef.current && taRef.current) {
       backRef.current.scrollTop = taRef.current.scrollTop;
@@ -33,7 +43,7 @@ export default function HighlightedPreview({
   const onResizeRef = useRef(onResize);
   onResizeRef.current = onResize;
 
-  // Keep the highlight layer the same size as the textarea when it's resized
+  // Keep the highlight layer and outline the same size as the textarea when it's resized
   useEffect(() => {
     const ta = taRef.current;
     if (!ta || typeof ResizeObserver === "undefined") return undefined;
@@ -41,6 +51,10 @@ export default function HighlightedPreview({
       if (backRef.current) {
         backRef.current.style.height = `${ta.offsetHeight}px`;
         backRef.current.style.width = `${ta.offsetWidth}px`;
+      }
+      if (outlineRef.current) {
+        outlineRef.current.style.height = `${ta.offsetHeight + NOTCH_OFFSET}px`;
+        outlineRef.current.style.width = `${ta.offsetWidth}px`;
       }
       syncScroll();
       onResizeRef.current?.(); // let the parent re-measure
@@ -70,14 +84,38 @@ export default function HighlightedPreview({
 
   return (
     <Box
-      sx={{
+      sx={(theme) => ({
         position: "relative",
         display: "block",
         width: "100%",
         maxWidth: "100%",
         boxSizing: "border-box",
-        background: "white",
-      }}
+        mt: label ? `${NOTCH_OFFSET + 2}px` : 0,
+
+        // Outline: same colors as MUI's OutlinedInput (used by Select)
+        "& .hp-outline": {
+          borderWidth: "1px",
+          borderStyle: "solid",
+          borderColor:
+            theme.palette.mode === "light"
+              ? "rgba(0, 0, 0, 0.23)"
+              : "rgba(255, 255, 255, 0.23)",
+          transition: theme.transitions.create(["border-color"]),
+        },
+        "& .hp-label": {
+          color: theme.palette.text.secondary,
+        },
+        "&:hover .hp-outline": {
+          borderColor: theme.palette.text.primary,
+        },
+        "&:focus-within .hp-outline": {
+          borderColor: theme.palette.primary.main,
+          borderWidth: "2px",
+        },
+        "&:focus-within .hp-label": {
+          color: theme.palette.primary.main,
+        },
+      })}
     >
       <div
         ref={backRef}
@@ -90,6 +128,7 @@ export default function HighlightedPreview({
           overflow: "hidden",
           color: "transparent",
           pointerEvents: "none",
+          background: "#f5f5f5", // light grey, sized to the textarea
         }}
       >
         {segments.map((s, i) =>
@@ -114,24 +153,60 @@ export default function HighlightedPreview({
         ref={taRef}
         id={id}
         name={id}
+        aria-label={label}
         value={value}
         onChange={onChange}
         onScroll={syncScroll}
         style={{
           ...shared,
+          position: "relative",
+          display: "block",
           width: "100%",
           maxWidth: "100%",
           minWidth: 0,
-          boxSizing: "border-box",
           height: defaultHeight,
           minHeight: defaultMinHeight,
           resize: "both",
           overflowY: "auto",
           background: "transparent",
-          border: "1px solid #ccc",
           color: "inherit",
+          outline: "none", // the fieldset shows focus instead
         }}
       />
+      <fieldset
+        ref={outlineRef}
+        aria-hidden="true"
+        className="hp-outline"
+        style={{
+          direction,
+          position: "absolute",
+          top: -NOTCH_OFFSET,
+          left: 0,
+          margin: 0,
+          padding: "0 8px",
+          borderRadius: 4,
+          boxSizing: "border-box",
+          pointerEvents: "none",
+          minWidth: 0,
+        }}
+      >
+        {label && (
+          <legend
+            className="hp-label"
+            style={{
+              padding: "0 4px",
+              fontSize: "0.75rem",
+              lineHeight: `${NOTCH_OFFSET * 2}px`,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              maxWidth: "100%",
+            }}
+          >
+            {label}
+          </legend>
+        )}
+      </fieldset>
     </Box>
   );
 }

@@ -37,24 +37,24 @@
       "grc": "Διεπαφή",
       "es": "Interfaz"
     },
-    "select_hebrewscript": {
+    "hebrewscript": {
       "en": "Hebrew Script",
       "fr": "Police pour Hébreu",
       "id": "Aksara Ibrani",
       "grc": "Ἑβραϊκὰ γράμματα"
     },
-    "select_greekscript": {
+    "greekscript": {
       "en": "Greek Script Font",
       "fr": "Police pour Grec",
       "id": "Aksara Yunani",
       "grc": "Ἑλληνικὰ γράμματα"
     },
-    "select_myanmarscript": {
+    "myanmarscript": {
       "en": "Myanmar / Kayah Li Script",
       "fr": "Police pour Myanmar / Kayah Li",
       "id": "Aksara Myanmar / Kayah Li"
     },
-    "select_arabicurduscript": {
+    "arabicurduscript": {
       "en": "Arabic / Urdu Script",
       "fr": "Police pour Arabe / Ourdou",
       "id": "Aksara Arab / Urdu",
@@ -66,24 +66,24 @@
       "id": "Fon Dasar",
       "grc": "Ἁλλὰ γράμματα"
     },
-    "select_hebrewscriptfont": {
+    "hebrewscriptfont": {
       "en": "Hebrew Script Font",
       "fr": "Police pour Hébreu",
       "id": "Fon Aksara Ibrani",
       "grc": "Ἑβραϊκὰ γράμματα"
     },
-    "select_greekscriptfont": {
+    "greekscriptfont": {
       "en": "Greek Script Font",
       "fr": "Police pour Grec",
       "id": "Fon Aksara Yunani",
       "grc": "Ἑλληνικὰ γράμματα"
     },
-    "select_myanmarscriptfont": {
+    "myanmarscriptfont": {
       "en": "Myanmar / Kayah Li Script Font",
       "fr": "Police pour Myanmar / Kayah Li",
       "id": "Fon Aksara Myanmar / Kayah Li"
     },
-    "select_arabicurduscriptfont": {
+    "arabicurduscriptfont": {
       "en": "Arabic / Urdu Script Font",
       "fr": "Police pour Arabe / Ourdou",
       "id": "Fon Aksara Arab / Urdu",
@@ -93,6 +93,11 @@
       "en": "Replaced with Noto Nastaliq Urdu if Graphite is not available.",
       "fr": "Remplacé par Noto Nastaliq Urdu si Graphite non est diponible.",
       "id": "Diganti dengan Noto Nastaliq Urdu jika Graphite tidak tersedia."
+    },
+    "replaced": {
+      "en": "(replaced with Noto Nastaliq Urdu)",
+      "fr": "(remplacé par Noto Nastaliq Urdu)",
+      "id": "(diganti dengan Noto Nastaliq Urdu)"
     },
     "replace_noto": {
       "en": "Replaced with Awami Nastaliq when Graphite is available.",
@@ -104,10 +109,15 @@
       "fr": "Paramètres actuels",
       "id": "Pengaturan Saat Ini"
     },
-    "factory_settings": {
-      "en": "Factory Settings",
-      "fr": "Paramètres d'usine",
-      "id": "Pengaturan Pabrik"
+    "reset_font_selection": {
+      "en": "Reset font selection",
+      "fr": "Réinitialiser la sélection de police",
+      "id": "Atur ulang pilihan font"
+    },
+    "reset_font_feature_settings": {
+      "en": "Reset {fontFamily} settings",
+      "fr": "Réinitialiser les paramètres de {fontFamily}",
+      "id": "Atur ulang ulang setelan {fontFamily}"
     },
     "best_with": {
       "en": "Best with Graphite.",
@@ -246,6 +256,46 @@
     },
     "font_weight_regular": {
       "en": "Regular"
+    },
+    "default_is": {
+      "en": "Default is {font}"
+    },
+    "default_is_regular": {
+      "en": "Default is Regular"
+    },
+    "preview": {
+      "en": "Preview"
+    },
+    "fonts_for_scripts": {
+      "en": "Fonts for scripts"
+    },
+    "reset_font_selection_title": {
+      "en": "Reset font selection?",
+      "fr": "Réinitialiser sélection de polices ?"
+    },
+    "reset_font_selection_description": {
+      "en": "Fonts and weights will revert to their default values. Fonts settings will remain as they are.",
+      "fr": "Les polices et les poids retourneront à leurs valeurs par défaut. Les paramètres des polices resteront comme ils sont."
+    },
+    "reset_font_selection_reset": {
+      "en": "Reset font selection",
+      "fr": "Réinitialiser sélection de polices"
+    },
+    "reset_font_settings_title": {
+      "en": "Reset {fontFamily} settings?",
+      "fr": "Réinitialiser paramètres de {fontFamily} ?"
+    },
+    "reset_font_settings_description": {
+      "en": "Font settings will revert to their default values.",
+      "fr": "Les paramètres de la police retourneront à leurs valeurs par défaut."
+    },
+    "reset_font_settings_reset": {
+      "en": "Reset {fontFamily} settings",
+      "fr": "Réinitialiser paramètres de {fontFamily}"
+    },
+    "reset_cancel": {
+      "en": "Cancel",
+      "fr": "Annuler"
     }
   }
 }

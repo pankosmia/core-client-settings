@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import PropTypes from "prop-types";
+import { isRenderable } from "./featureHighlight";
 
 export default function RadioLabelText(RadioLabelTextProps) {
   const { ffsArr, isGraphite } = RadioLabelTextProps;
@@ -13,11 +14,7 @@ export default function RadioLabelText(RadioLabelTextProps) {
             return (
               <div key={categoriesIndex}>
                 {font.categories[categoriesIndex].category
-                  .filter((item) =>
-                    isGraphite
-                      ? item.opentype_render_required !== true
-                      : item.graphite_render_required !== true,
-                  )
+                  .filter(isRenderable(isGraphite))
                   .map((category, categoryIndex) => {
                     return (
                       <div key={categoryIndex}>

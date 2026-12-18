@@ -10,10 +10,11 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import DOMPurify from "dompurify";
+import { isRenderable } from "./helpers/featureHighlight";
 
 export default function FontFeatureSettings(fontFeatureSettingsProps) {
   const {
-    fontDisplayName,
+    fontFamilyName,
     fontSettings, // Initially default settings, then options as selected
     handleChange,
     placementDir,
@@ -70,6 +71,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
 
   const theme = useTheme();
   const diffStyle = `color: ${theme.palette.info.main};`;
+  const renderable = isRenderable(isGraphite);
 
   // The ffsArr is received as needed, already filtered.
   const featureSettings = useMemo(
@@ -80,16 +82,12 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
             return (
               <div key={categoriesIndex}>
                 {font.categories[categoriesIndex].category
-                  .filter((item) =>
-                    isGraphite
-                      ? item.opentype_render_required !== true
-                      : item.graphite_render_required !== true,
-                  )
+                  .filter(renderable)
                   .map((category, categoryIndex) => {
                     return (
                       <div key={categoryIndex}>
                         <h1 style={{ textAlign: "center" }}>
-                          {fontDisplayName}: {category.name}
+                          {fontFamilyName}: {category.name}
                         </h1>
                         <div
                           style={{
@@ -104,11 +102,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                             return (
                               <div key={setsIndex}>
                                 {category.sets[setsIndex].set
-                                  .filter((item) =>
-                                    isGraphite
-                                      ? item.opentype_render_required !== true
-                                      : item.graphite_render_required !== true,
-                                  )
+                                  .filter(renderable)
                                   .map((set, setIndex) => {
                                     return (
                                       <div key={setIndex}>
@@ -134,6 +128,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                                         >
                                           {set.options.map(
                                             (option, optionIndex) => {
+                                              const ffs = `"${set.name}" ${option.value}`;
                                               return (
                                                 <div key={optionIndex}>
                                                   <Tooltip
@@ -152,20 +147,11 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                                                       value={option.value}
                                                       style={{
                                                         fontFeatureSettings:
-                                                          '"' +
-                                                          set.name +
-                                                          '" ' +
-                                                          option.value,
+                                                          ffs,
                                                         MozFontFeatureSettings:
-                                                          '"' +
-                                                          set.name +
-                                                          '" ' +
-                                                          option.value,
+                                                          ffs,
                                                         WebkitFontFeatureSettings:
-                                                          '"' +
-                                                          set.name +
-                                                          '" ' +
-                                                          option.value,
+                                                          ffs,
                                                       }}
                                                       control={<Radio />}
                                                       label={
@@ -212,7 +198,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
       minColumnWidth,
       diffStyle,
       ffsArr,
-      fontDisplayName,
+      fontFamilyName,
       fontSettings,
       handleChange,
       isGraphite,
@@ -231,8 +217,8 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
 }
 
 FontFeatureSettings.propTypes = {
-  /** Font Display Name */
-  fontDisplayName: PropTypes.string.isRequired,
+  /** Font Family Name */
+  fontFamilyName: PropTypes.string.isRequired,
   /** Font Settings Array of Objects */
   fontSettings: PropTypes.array.isRequired,
   /** Handle Change Function */
