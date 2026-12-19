@@ -33,11 +33,8 @@ export default function FontScriptSelection(props) {
     ffsArr,
     savedFeatures,
     adjSelectedFontClass,
-    isDefault,
-    onReset,
     excludedRanges = "",
     previewFontFamily,
-    restoreTooltip,
     defaultFontLabel,
     hideWeights = false,
     selectStyle,
@@ -118,7 +115,7 @@ export default function FontScriptSelection(props) {
   const showFeatures = hasFeatures && ff.featureFfsArr.length > 0;
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={0}>
       {showTextArea && (
         <HighlightedPreview
           id={script.previewId}
@@ -240,15 +237,9 @@ FontScriptSelection.propTypes = {
   /** Selected Font Class */
   adjSelectedFontClass: PropTypes.string.isRequired,
   /** Is this script set to Default? */
-  isDefault: PropTypes.bool.isRequired,
-  /** Reset font selection to Default (does not reset feature settings) */
-  onReset: PropTypes.func.isRequired,
-  /** Base only: ranges of scripts that have their own font */
   excludedRanges: PropTypes.string,
   /** Preview font-family override */
   previewFontFamily: PropTypes.string,
-  /** Restore tooltip override */
-  restoreTooltip: PropTypes.string,
   /** "Default is" font label override */
   defaultFontLabel: PropTypes.string,
   /** Hide the Weight dropdown */

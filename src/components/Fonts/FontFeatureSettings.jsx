@@ -31,7 +31,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
       fontFamily: "sans-serif",
       fontStyle: "bold",
       borderBottom: "1px solid #000",
-      marginBottom: "20px",
+      marginBottom: "8px",
     }),
     [],
   );
@@ -86,15 +86,20 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                   .map((category, categoryIndex) => {
                     return (
                       <div key={categoryIndex}>
-                        <h1 style={{ textAlign: "center" }}>
+                        <Typography
+                          variant="h6"
+                          component="div"
+                          align="center"
+                          sx={{ fontWeight: "bold", my: 0 }}
+                        >
                           {fontFamilyName}: {category.name}
-                        </h1>
+                        </Typography>
                         <div
                           style={{
                             display: "grid",
                             gridTemplateColumns: `repeat(auto-fill, minmax(min(${minColumnWidth}, 100%), 1fr))`,
                             columnGap: "2rem",
-                            rowGap: "1rem",
+                            rowGap: "0rem",
                             alignItems: "start",
                           }}
                         >

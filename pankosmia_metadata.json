@@ -286,7 +286,7 @@
       "fr": "Réinitialiser paramètres de {fontFamily} ?"
     },
     "reset_font_settings_description": {
-      "en": "Font settings will revert to their default values.",
+      "en": "Settings for this font will revert to their default values.",
       "fr": "Les paramètres de la police retourneront à leurs valeurs par défaut."
     },
     "reset_font_settings_reset": {

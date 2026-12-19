@@ -321,7 +321,7 @@ export default function Fonts({ isGraphite }) {
   const selectedState = scriptState[selectedTab];
 
   return (
-    <Box sx={{ display: "flex", mt: 2, minHeight: "500px" }}>
+    <Box sx={{ display: "flex", my: 0, py: 0, minHeight: "500px" }}>
       {/* Sidebar */}
       <Box
         sx={{
@@ -333,7 +333,7 @@ export default function Fonts({ isGraphite }) {
           flexDirection: "column",
         }}
       >
-        <Box sx={{ p: 2 }}>
+        <Box>
           <Typography variant="h6" component="div" sx={{ fontWeight: "bold" }}>
             {doI18n("pages:core-settings:fonts_for_scripts", i18nRef.current)}
           </Typography>
@@ -411,9 +411,15 @@ export default function Fonts({ isGraphite }) {
       </Box>
 
       {/* Main Content */}
-      <Box sx={{ flexGrow: 1, p: 3, minWidth: 0 }}>
-        <Stack spacing={3}>
-          <h2>{doI18n(selected.sectionTitle, i18nRef.current)}</h2>
+      <Box sx={{ flexGrow: 1, px: 2, py: 0, minWidth: 0 }}>
+        <Stack spacing={0}>
+          <Typography
+            variant="h6"
+            component="div"
+            sx={{ fontWeight: "bold", mb: 0 }}
+          >
+            {doI18n(selected.sectionTitle, i18nRef.current)}
+          </Typography>
           <Box>
             {fontSetStr !== "fonts-" && (
               <FontScriptSelection

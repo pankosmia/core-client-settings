@@ -91,6 +91,7 @@ export default function HighlightedPreview(props) {
         maxWidth: "100%",
         boxSizing: "border-box",
         mt: label ? `${NOTCH_OFFSET + 2}px` : 0,
+        pb: 2,
 
         // Outline: same colors as MUI's OutlinedInput (used by Select)
         "& .hp-outline": {

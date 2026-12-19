@@ -101,7 +101,6 @@ export default function FontFamilyWeightSelect(props) {
           {children}
           {!showWeights && weightChildren}
         </Box>
-
         {showWeights && (
           <Box sx={{ display: "flex", alignItems: "center", maxWidth: "100%" }}>
             <FormControl style={formStyle} size="small">
