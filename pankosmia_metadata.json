@@ -111,12 +111,12 @@
     },
     "reset_font_selection": {
       "en": "Reset font selection",
-      "fr": "Réinitialiser la sélection de police",
+      "fr": "Réinitialiser sélection de police",
       "id": "Atur ulang pilihan font"
     },
     "reset_font_feature_settings": {
       "en": "Reset {fontFamily} settings",
-      "fr": "Réinitialiser les paramètres de {fontFamily}",
+      "fr": "Réinitialiser paramètres de {fontFamily}",
       "id": "Atur ulang ulang setelan {fontFamily}"
     },
     "best_with": {
@@ -278,8 +278,8 @@
       "fr": "Les polices et les poids retourneront à leurs valeurs par défaut. Les paramètres des polices resteront comme ils sont."
     },
     "reset_font_selection_reset": {
-      "en": "Reset font selection",
-      "fr": "Réinitialiser sélection de polices"
+      "en": "Reset",
+      "fr": "Réinitialiser"
     },
     "reset_font_settings_title": {
       "en": "Reset {fontFamily} settings?",
@@ -287,11 +287,11 @@
     },
     "reset_font_settings_description": {
       "en": "Settings for this font will revert to their default values.",
-      "fr": "Les paramètres de la police retourneront à leurs valeurs par défaut."
+      "fr": "Les paramètres de cette police retourneront à leurs valeurs par défaut."
     },
     "reset_font_settings_reset": {
-      "en": "Reset {fontFamily} settings",
-      "fr": "Réinitialiser paramètres de {fontFamily}"
+      "en": "Reset",
+      "fr": "Réinitialiser"
     },
     "reset_cancel": {
       "en": "Cancel",
