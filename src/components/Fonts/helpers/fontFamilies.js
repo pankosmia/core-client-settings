@@ -3,6 +3,7 @@ export const WEIGHT_ORDER = [
   "Thin",
   "Extra Light",
   "Light",
+  "Book",
   "Regular",
   "Medium",
   "Semi Bold",

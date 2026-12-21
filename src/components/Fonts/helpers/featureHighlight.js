@@ -1,9 +1,12 @@
+/** Feature data filter: hide categories/sets that need the other rendering engine. */
+export const isRenderable = (isGraphite) => (item) =>
+  isGraphite
+    ? item.opentype_render_required !== true
+    : item.graphite_render_required !== true;
+
 // /** Walk font-detect-rhl feature data and call fn(set) for each renderable set. */
 const forEachSet = (ffsArr, isGraphite, fn) => {
-  const renderable = (item) =>
-    isGraphite
-      ? item.opentype_render_required !== true
-      : item.graphite_render_required !== true;
+  const renderable = isRenderable(isGraphite);
   ffsArr.forEach((font) =>
     font.categories.forEach((categories) =>
       categories.category
@@ -16,6 +19,26 @@ const forEachSet = (ffsArr, isGraphite, fn) => {
     ),
   );
 };
+
+/** Text exactly as renderToString would output it (escaped; null/undefined/booleans render nothing). */
+const asRenderedText = (v) =>
+  v == null || typeof v === "boolean"
+    ? ""
+    : String(v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#x27;");
+
+/**
+ * Font-feature-settings CSS string: ` "name" value` entries joined by ",".
+ * Same output as the previous renderToString / ~ replacement approach.
+ */
+export const toFfsCss = (settings) =>
+  settings
+    .map((s) => ` "${asRenderedText(s.name)}" ${asRenderedText(s.value)}`)
+    .join(",");
 
 /** [{name, value}] defaults, same shape FontFeatureDefaults produces. */
 export const getFeatureDefaults = (ffsArr, isGraphite) => {
@@ -112,3 +135,27 @@ export const LATIN_HIGHLIGHT_RANGE =
   "\\u{0030}-\\u{0039}\\u{0041}-\\u{005A}\\u{0061}-\\u{007A}\\u{00C0}-\\u{024F}" +
   "\\u{0250}-\\u{02FF}\\u{0300}-\\u{036F}\\u{1D00}-\\u{1DBF}\\u{1E00}-\\u{1EFF}" +
   "\\u{2C60}-\\u{2C7F}\\u{A720}-\\u{A7FF}\\u{AB30}-\\u{AB6F}";
+
+/**
+ * Feature data without named features (set names).
+ * Set groups and categories left empty are removed too.
+ * This is used in handling Awami removal of wdsp and punc
+ */
+export const withoutFeatures = (ffsArr, names) =>
+  ffsArr.map((font) => ({
+    ...font,
+    categories: font.categories.map((categories) => ({
+      ...categories,
+      category: categories.category
+        .map((category) => ({
+          ...category,
+          sets: category.sets
+            .map((sets) => ({
+              ...sets,
+              set: sets.set.filter((set) => !names.includes(set.name)),
+            }))
+            .filter((sets) => sets.set.length > 0),
+        }))
+        .filter((category) => category.sets.length > 0),
+    })),
+  }));

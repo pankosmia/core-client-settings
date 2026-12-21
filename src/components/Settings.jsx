@@ -5,7 +5,7 @@ import { getAndSetJson, postEmpty, getJson } from "pankosmia-lib/http";
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext, productContext } from "pankosmia-rcl";
 
-import BlendedFontsPage from "./FontMenu/BlendedFontsPage";
+import Fonts from "./Fonts/Fonts";
 import InterfaceTab from "./Interfaces/InterfaceTab";
 import GraphiteTest from "./GraphiteTest";
 import AboutViewServer from "./About/AboutViewServer";
@@ -24,7 +24,7 @@ const CustomTabPanel = (props) => {
       aria-labelledby={`simple-tab-${index}`}
       {...other}
     >
-      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
+      {value === index && <Box sx={{ px: 3, py: 0 }}>{children}</Box>}
     </div>
   );
 };
@@ -117,7 +117,7 @@ export default function Settings() {
 
   const isGraphite = GraphiteTest();
 
-  const blendedFontsPageProps = {
+  const FontsProps = {
     fontMenu,
     setFontMenu,
     isGraphite,
@@ -166,23 +166,29 @@ export default function Settings() {
         </Tabs>
       </Box>
       <CustomTabPanel value={value} index={0}>
-        <InterfaceTab
-          languageChoices={languageChoices}
-          setLanguageChoices={setLanguageChoices}
-          usedLanguages={usedEndonyms}
-        />
+        <Box sx={{ py: 3 }}>
+          <InterfaceTab
+            languageChoices={languageChoices}
+            setLanguageChoices={setLanguageChoices}
+            usedLanguages={usedEndonyms}
+          />
+        </Box>
       </CustomTabPanel>
       <CustomTabPanel value={value} index={1}>
-        <BlendedFontsPage {...blendedFontsPageProps} />
+        <Fonts {...FontsProps} />
       </CustomTabPanel>
       {showPlugins && (
         <CustomTabPanel value={value} index={2}>
-          <SystemPluginPage clientConfig={clientConfig} />
+          <Box sx={{ py: 3 }}>
+            <SystemPluginPage clientConfig={clientConfig} />
+          </Box>
         </CustomTabPanel>
       )}
 
       <CustomTabPanel value={value} index={showPlugins ? 3 : 2}>
-        <AboutViewServer />
+        <Box sx={{ py: 3 }}>
+          <AboutViewServer />
+        </Box>
       </CustomTabPanel>
     </Box>
   );

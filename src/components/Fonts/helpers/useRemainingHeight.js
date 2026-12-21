@@ -6,11 +6,10 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
  */
 export default function useRemainingHeight(
   el,
-  { bottomGap = 24, min = 160 } = {},
+  { bottomGap = 0, min = 160 } = {},
 ) {
   const [height, setHeight] = useState(null);
   const scheduleRef = useRef(() => {});
-  const outerMuiVerticalPadding = 48;
 
   useLayoutEffect(() => {
     if (!el) return undefined;
@@ -18,12 +17,7 @@ export default function useRemainingHeight(
     const update = () => {
       const top = el.getBoundingClientRect().top;
       setHeight(
-        Math.max(
-          min,
-          Math.floor(
-            window.innerHeight - top - bottomGap - outerMuiVerticalPadding,
-          ),
-        ),
+        Math.max(min, Math.floor(window.innerHeight - top - bottomGap)),
       );
     };
     let frame = 0;
