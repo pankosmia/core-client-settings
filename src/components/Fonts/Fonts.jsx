@@ -19,7 +19,6 @@ import {
 } from "@mui/material";
 import RestoreIcon from "@mui/icons-material/Restore";
 import { fontFeatureSettings, useAssumeGraphite } from "font-detect-rhl";
-import { postEmpty } from "pankosmia-lib/http";
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext as I18nContext, typographyContext } from "pankosmia-rcl";
 import { stripVersion } from "./helpers/fontFamilies";
@@ -36,6 +35,7 @@ import FontScriptSelection from "./FontScriptSelection";
 import ArabicUrduGraphiteNotice from "./ArabicUrduGraphiteNotice";
 import useSavedFeatures from "./helpers/useSavedFeatures";
 import ConfirmResetDialog from "./ConfirmResetDialog";
+import { queuePost } from "./helpers/settingsQueue";
 
 const NOTO_NASTALIQ_NAME = "Pankosmia-Noto Nastaliq Urdu";
 
@@ -173,7 +173,7 @@ export default function Fonts({ isGraphite }) {
       fontSetStr !== "fonts-" &&
       typographyRef.current.font_set !== fontSetStr
     ) {
-      postEmpty(`/api/settings/typography/${fontSetStr}/medium/ltr`).then();
+      queuePost(`/api/settings/typography/${fontSetStr}/medium/ltr`);
       setSelectedFontClass(fontSetStr);
     }
   }, [fontSetStr, typographyRef]);
