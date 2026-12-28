@@ -66,11 +66,11 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                           {category.name}
                         </Typography>
                         <Box
-                          style={{
+                          sx={{
                             display: "grid",
                             gridTemplateColumns: `repeat(auto-fill, minmax(min(${minColumnWidth}, 100%), 1fr))`,
-                            columnGap: "16px",
-                            rowGap: "0px",
+                            columnGap: 2,
+                            rowGap: 0,
                             alignItems: "start",
                           }}
                         >
@@ -82,20 +82,19 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                                   .map((set, setIndex) => {
                                     return (
                                       <Box key={setIndex}>
-                                        <FormLabel id={set.id}>
-                                          <Box
-                                            sx={{
-                                              mt: 2,
-                                              mb: 1,
-                                              fontWeight: "bold",
-                                            }}
-                                          >
-                                            {set.title}
-                                          </Box>
+                                        <FormLabel
+                                          id={set.id}
+                                          sx={{
+                                            display: "block",
+                                            mt: 2,
+                                            mb: 1,
+                                            fontWeight: "bold",
+                                          }}
+                                        >
+                                          {set.title}
                                         </FormLabel>
                                         <RadioGroup
                                           aria-labelledby={set.id}
-                                          defaultValue={set.default}
                                           name={set.name}
                                           value={
                                             fontSettings.find(
@@ -117,14 +116,9 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                                                   >
                                                     <FormControlLabel
                                                       sx={{
-                                                        marginRight:
-                                                          radioRightMargin,
-                                                        marginLeft:
-                                                          radioLeftMargin,
+                                                        mr: radioRightMargin,
+                                                        ml: radioLeftMargin,
                                                         py: radioPy,
-                                                      }}
-                                                      value={option.value}
-                                                      style={{
                                                         fontFeatureSettings:
                                                           ffs,
                                                         MozFontFeatureSettings:
@@ -132,9 +126,20 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                                                         WebkitFontFeatureSettings:
                                                           ffs,
                                                       }}
-                                                      control={<Radio />}
+                                                      value={option.value}
+                                                      control={
+                                                        <Radio
+                                                          size="small"
+                                                          sx={{
+                                                            py: 0.5,
+                                                            "& .MuiSvgIcon-root":
+                                                              { fontSize: 18 },
+                                                          }}
+                                                        />
+                                                      }
                                                       label={
                                                         <Typography
+                                                          component="div"
                                                           sx={labelStyle}
                                                         >
                                                           <Box
@@ -204,7 +209,7 @@ FontFeatureSettings.propTypes = {
   /** Radio Left Margin */
   radioLeftMargin: PropTypes.string,
   /** Radio Top/Bottom sx Margin */
-  radioPy: PropTypes.number.isRequired,
+  radioPy: PropTypes.number,
   /** Label Style */
   labelStyle: PropTypes.object,
   /** Is Rendering in Graphite? */
