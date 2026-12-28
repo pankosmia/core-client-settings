@@ -78,8 +78,12 @@ export default function useFontFeatures({
         has(saved, d.name) ? { name: d.name, value: saved[d.name] } : d,
       ),
     );
-    setActiveFeature("");
   }, [family, defaults, savedSig]);
+
+  /** Clear the highlight only when a different family is shown */
+  useEffect(() => {
+    setActiveFeature("");
+  }, [family]);
 
   useEffect(() => {
     console.log("[ffs] fontSettings now", family, fontSettings);

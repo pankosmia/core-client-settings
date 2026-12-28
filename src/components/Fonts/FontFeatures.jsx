@@ -27,7 +27,7 @@ export default function FontFeatures(props) {
     onFeatureChange,
     exampleKey, // example text is rebuilt when this changes (font or weight selected)
     fontName,
-    fontFamilyName,
+    radioPy,
     fontSize,
     lineHeight,
     isGraphite,
@@ -113,10 +113,10 @@ export default function FontFeatures(props) {
       {optionsContainer &&
         createPortal(
           <FontFeatureSettings
-            fontFamilyName={fontFamilyName}
             fontSettings={fontSettings}
             handleChange={handleChange}
             {...radioLayout}
+            radioPy={radioPy}
             labelStyle={labelStyle}
             isGraphite={isGraphite}
             ffsArr={ffsArr}
@@ -138,8 +138,6 @@ FontFeatures.propTypes = {
   exampleKey: PropTypes.string,
   /** Font Name */
   fontName: strOrArr,
-  /** Font Family Name (feature settings heading) */
-  fontFamilyName: PropTypes.string.isRequired,
   /** Font Size */
   fontSize: PropTypes.string,
   /** Line Height */
@@ -160,4 +158,6 @@ FontFeatures.propTypes = {
   optionsContainer: PropTypes.instanceOf(
     typeof Element === "undefined" ? Object : Element,
   ),
+  /** Radio Top/Bottom sx Margin */
+  radioPy: PropTypes.number.isRequired,
 };

@@ -15,9 +15,6 @@ export const FONT_SET_ORDER = [
   "base",
 ];
 
-export const PREVIEW_FONT_SIZE = "100%"; //old Fallback used to be 125%. Check 150%.
-export const PREVIEW_LINE_HEIGHT = "normal"; //old Fallback used to be 1.4. Check 1.2.
-
 const kebab = (key) => key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
 const capitalize = (key) => key.charAt(0).toUpperCase() + key.slice(1);
 
@@ -60,8 +57,11 @@ const SCRIPT_SETTINGS = {
   arabicUrdu: {
     menuExample: "مثال",
     previewText: "في البدء كان الكلمة والكلمة كان عند الله وكان الكلمة الله.",
-    previewHeight: "clamp(3.75rem, 6vh, 3.75rem)",
-    previewMinHeight: "3.75rem",
+    previewHeight: "clamp(4.25rem, 6vh, 4.25rem)",
+    previewMinHeight: "4.25rem",
+    highlightLineHeight: 3.1,
+    highlightPadY: ".7em",
+    radioPy: 0.5,
     unicodeRange:
       "\\u{0600}-\\u{06FF}\\u{0750}-\\u{077F}\\u{FB50}-\\u{FDFF}\\u{FE70}-\\u{FEFF}\\u{08A0}-\\u{08FF}\\u{0870}-\\u{089F}\\u{10EC0}-\\u{10EFF}",
     features: {
@@ -79,6 +79,7 @@ const SCRIPT_SETTINGS = {
       "အစဦး၌ နှုတ်ကပတ်တော်ရှိ၏။ နှုတ်ကပတ်တော်သည် ဘုရားသခင်နှင့်အတူရှိ၏။ နှုတ်ကပတ်တော် သည်လည်း ဘုရားသခင်ဖြစ်တော်မူ၏။",
     previewHeight: "clamp(5rem, 7.5vh, 5rem)",
     previewMinHeight: "5rem",
+    highlightPadY: ".25em",
     unicodeRange:
       "\\u{1000}-\\u{109F}\\u{AA60}-\\u{AA7F}\\u{A9E0}-\\u{A9FF}\\u{116D0}-\\u{116FF}\\u{A900}-\\u{A92F}",
     features: {},

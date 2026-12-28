@@ -8,11 +8,7 @@ import { useDetectDir } from "font-detect-rhl";
 import { getAffectedStrings } from "./helpers/featureHighlight";
 import useRemainingHeight from "./helpers/useRemainingHeight";
 import useFontFeatures from "./helpers/useFontFeatures";
-import {
-  getDefaultFont,
-  PREVIEW_FONT_SIZE,
-  PREVIEW_LINE_HEIGHT,
-} from "./helpers/scriptFonts";
+import { getDefaultFont } from "./helpers/scriptFonts";
 import FontFamilyWeightSelect from "./FontFamilyWeightSelect";
 import HighlightedPreview from "./HighlightedPreview";
 import FontFeatures from "./FontFeatures";
@@ -39,6 +35,8 @@ export default function FontScriptSelection(props) {
     hideWeights = false,
     selectStyle,
     extraChildren,
+    fontSize = "100%",
+    lineHeight = "normal",
   } = props;
 
   const { features } = script;
@@ -122,13 +120,15 @@ export default function FontScriptSelection(props) {
           value={example}
           onChange={handleExample}
           fontFamily={previewFontFamily ?? fontName}
-          fontSize={PREVIEW_FONT_SIZE}
-          lineHeight={PREVIEW_LINE_HEIGHT}
+          fontSize={fontSize}
+          lineHeight={lineHeight}
           direction={exampleDir}
           {...(hasFeatures && {
             fontFeatureSettings: ff.ffsCss,
             highlightStrings,
             onResize: recomputeOptionsHeight,
+            highlightPadY: script.highlightPadY,
+            highlightLineHeight: script.highlightLineHeight,
           })}
           defaultHeight={script.previewHeight}
           defaultMinHeight={script.previewMinHeight}
@@ -151,12 +151,12 @@ export default function FontScriptSelection(props) {
             >
               <FontFeatures
                 fontSettings={ff.fontSettings} // [] then saved values then selected
+                radioPy={script.radioPy}
                 onFeatureChange={ff.onFeatureChange}
                 exampleKey={selectedIdStr}
                 fontName={fontName}
-                fontFamilyName={ff.familyName}
-                fontSize={PREVIEW_FONT_SIZE}
-                lineHeight={PREVIEW_LINE_HEIGHT}
+                fontSize={fontSize}
+                lineHeight={lineHeight}
                 isGraphite={isGraphite}
                 ffsArr={ff.options} // Options
                 exampleRegex={exampleRegex || MATCH_NOTHING}
@@ -179,7 +179,7 @@ export default function FontScriptSelection(props) {
             startIcon={<RestoreIcon />}
             onClick={() => setIsResetFeaturesOpen(true)}
             disabled={ff.isFamilyDefault}
-            sx={{ mt: 1, textTransform: "none" }}
+            sx={{ mt: 2, mb: 0, textTransform: "none" }}
           >
             {doI18n(
               "pages:core-settings:reset_font_feature_settings",
@@ -248,4 +248,8 @@ FontScriptSelection.propTypes = {
   selectStyle: PropTypes.object,
   /** Extra items beside the font dropdown */
   extraChildren: PropTypes.node,
+  /** Font Size */
+  fontSize: PropTypes.string,
+  /** Line Height */
+  lineHeight: PropTypes.string,
 };
