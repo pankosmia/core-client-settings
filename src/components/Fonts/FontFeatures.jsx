@@ -9,16 +9,8 @@ import RadioLabelText from "./helpers/RadioLabelText";
 import FontFeatureSettings from "./FontFeatureSettings";
 
 const RADIO_LAYOUT = {
-  rtl: {
-    placementDir: "right",
-    radioRightMargin: "-11px",
-    radioLeftMargin: "16px",
-  },
-  ltr: {
-    placementDir: "left",
-    radioRightMargin: "16px",
-    radioLeftMargin: "-11px",
-  }, // MUI's current defaults
+  rtl: { placementDir: "right" },
+  ltr: { placementDir: "left" },
 };
 
 export default function FontFeatures(props) {
@@ -83,11 +75,37 @@ export default function FontFeatures(props) {
     if (RADIO_LAYOUT[labelDir]) setRadioLayout(RADIO_LAYOUT[labelDir]);
   }, [labelDir]);
 
+  // Physical arrow placement from Popper's actual placement; @noflip stops stylis-plugin-rtl from flipping it again
+  const ARROW_CSS = `
+    &[data-popper-placement*="left"] .MuiTooltip-arrow {
+      /* @noflip */ left: auto;
+      /* @noflip */ right: 0;
+      /* @noflip */ margin-left: 0;
+      /* @noflip */ margin-right: -0.71em;
+    }
+    &[data-popper-placement*="right"] .MuiTooltip-arrow {
+      /* @noflip */ right: auto;
+      /* @noflip */ left: 0;
+      /* @noflip */ margin-right: 0;
+      /* @noflip */ margin-left: -0.71em;
+    }
+  `;
+
   const outerTheme = useTheme();
   const theme = useMemo(
     () => ({
       ...outerTheme,
       typography: { ...outerTheme.typography, fontFamily: `"${fontName}"` },
+      components: {
+        ...outerTheme.components,
+        MuiTooltip: {
+          ...outerTheme.components?.MuiTooltip,
+          styleOverrides: {
+            ...outerTheme.components?.MuiTooltip?.styleOverrides,
+            popper: ARROW_CSS,
+          },
+        },
+      },
     }),
     [outerTheme, fontName],
   );

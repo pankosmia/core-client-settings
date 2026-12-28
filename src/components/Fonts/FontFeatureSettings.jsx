@@ -18,28 +18,12 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
     fontSettings, // Initially default settings, then options as selected
     handleChange,
     placementDir,
-    radioRightMargin,
-    radioLeftMargin,
     labelStyle,
     isGraphite,
     radioPy = 0,
     ffsArr, // Possible options for the ffsId from fontFeatureSettings from font-detect-rhl
     minColumnWidth = "32rem", // minimum column width; columns are added as width allows
   } = fontFeatureSettingsProps;
-
-  const tooltipPosition = useMemo(
-    () => ({
-      modifiers: [
-        {
-          name: "offset",
-          options: {
-            offset: [0, -12],
-          },
-        },
-      ],
-    }),
-    [],
-  );
 
   const theme = useTheme();
   const diffStyle = `color: ${theme.palette.info.main};`;
@@ -111,13 +95,13 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
                                                   <Tooltip
                                                     title={option.tip}
                                                     placement={placementDir}
-                                                    slotProps={tooltipPosition}
                                                     arrow={true}
                                                   >
                                                     <FormControlLabel
                                                       sx={{
-                                                        mr: radioRightMargin,
-                                                        ml: radioLeftMargin,
+                                                        marginInlineStart:
+                                                          "-11px", // MUI's default, aligns the radio icon with the text above
+                                                        marginInlineEnd: "16px",
                                                         py: radioPy,
                                                         fontFeatureSettings:
                                                           ffs,
@@ -187,10 +171,7 @@ export default function FontFeatureSettings(fontFeatureSettingsProps) {
       isGraphite,
       labelStyle,
       placementDir,
-      radioLeftMargin,
-      radioRightMargin,
       radioPy,
-      tooltipPosition,
     ],
   );
 
@@ -204,10 +185,6 @@ FontFeatureSettings.propTypes = {
   handleChange: PropTypes.func.isRequired,
   /** Placement Direction */
   placementDir: PropTypes.string,
-  /** Radio Right Margin */
-  radioRightMargin: PropTypes.string,
-  /** Radio Left Margin */
-  radioLeftMargin: PropTypes.string,
   /** Radio Top/Bottom sx Margin */
   radioPy: PropTypes.number,
   /** Label Style */

@@ -48,10 +48,11 @@ export default function FontScriptSelection(props) {
   const [example, setExample] = useState(script.previewText);
   const [isResetFeaturesOpen, setIsResetFeaturesOpen] = useState(false);
 
-  // Feature options are portaled into this element, under the preview
+  // The scroll area starts under the preview; feature options are portaled into featureOptionsEl inside it
+  const [scrollEl, setScrollEl] = useState(null);
   const [featureOptionsEl, setFeatureOptionsEl] = useState(null);
-  const [optionsMaxHeight, recomputeOptionsHeight] = useRemainingHeight(
-    featureOptionsEl,
+  const [scrollMaxHeight, recomputeScrollHeight] = useRemainingHeight(
+    scrollEl,
     {
       bottomGap: 24,
       min: 160,
@@ -126,7 +127,7 @@ export default function FontScriptSelection(props) {
           {...(hasFeatures && {
             fontFeatureSettings: ff.ffsCss,
             highlightStrings,
-            onResize: recomputeOptionsHeight,
+            onResize: recomputeScrollHeight,
             highlightPadY: script.highlightPadY,
             highlightLineHeight: script.highlightLineHeight,
           })}
@@ -134,80 +135,91 @@ export default function FontScriptSelection(props) {
           defaultMinHeight={script.previewMinHeight}
         />
       )}
-      <FontFamilyWeightSelect
-        webFonts={fonts}
-        selectedId={selectedIdStr}
-        onSelect={handleSelect}
-        idPrefix={script.idPrefix}
-        defaultFont={defaultFontLabel ?? defaultFont.family}
-        fontLabel={doI18n(script.tabLabel, i18nRef.current)}
-        hideWeights={hideWeights}
-        adjSelectedFontClass={adjSelectedFontClass}
-        selectStyle={selectStyle}
-        weightChildren={
-          showFeatures && (
-            <Box
-              sx={{ display: "flex", alignItems: "center", ...features.boxSx }}
-            >
-              <FontFeatures
-                fontSettings={ff.fontSettings} // [] then saved values then selected
-                radioPy={script.radioPy}
-                onFeatureChange={ff.onFeatureChange}
-                exampleKey={selectedIdStr}
-                fontName={fontName}
-                fontSize={fontSize}
-                lineHeight={lineHeight}
-                isGraphite={isGraphite}
-                ffsArr={ff.options} // Options
-                exampleRegex={exampleRegex || MATCH_NOTHING}
-                exampleText={script.previewText}
-                cleanExampleLabels={features.cleanExampleLabels}
-                setExample={setExample}
-                optionsContainer={featureOptionsEl}
-              />
-            </Box>
-          )
+      <Box
+        ref={setScrollEl}
+        sx={
+          hasFeatures
+            ? {
+                maxHeight: scrollMaxHeight ?? "40vh",
+                overflowY: "auto",
+                overscrollBehavior: "contain", // scrolling past the end doesn't scroll the page
+                pt: 1.5, // space for the outlined labels that float above the field
+                pr: 1,
+              }
+            : undefined
         }
       >
-        {extraChildren}
-      </FontFamilyWeightSelect>
-      {showFeatures && (
-        <Box>
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<RestoreIcon />}
-            onClick={() => setIsResetFeaturesOpen(true)}
-            disabled={ff.isFamilyDefault}
-            sx={{ mt: 2, mb: 0, textTransform: "none" }}
-          >
-            {doI18n(
-              "pages:core-settings:reset_font_feature_settings",
-              i18nRef.current,
-            ).replace("{fontFamily}", ff.familyName)}
-          </Button>
-          <ConfirmResetDialog
-            isOpen={isResetFeaturesOpen}
-            onClose={() => setIsResetFeaturesOpen(false)}
-            onConfirm={ff.resetFamily}
-            titleKey="reset_font_settings_title"
-            descriptionKey="reset_font_settings_description"
-            resetKey="reset_font_settings_reset"
-            fontFamily={ff.familyName}
-          />
-        </Box>
-      )}
-      {hasFeatures && (
-        <Box
-          ref={setFeatureOptionsEl}
-          sx={{
-            maxHeight: optionsMaxHeight ?? "40vh",
-            overflowY: "auto",
-            overscrollBehavior: "contain", // scrolling past the end doesn't scroll the page
-            pr: 1,
-          }}
-        />
-      )}
+        <FontFamilyWeightSelect
+          webFonts={fonts}
+          selectedId={selectedIdStr}
+          onSelect={handleSelect}
+          idPrefix={script.idPrefix}
+          defaultFont={defaultFontLabel ?? defaultFont.family}
+          fontLabel={doI18n(script.tabLabel, i18nRef.current)}
+          hideWeights={hideWeights}
+          adjSelectedFontClass={adjSelectedFontClass}
+          selectStyle={selectStyle}
+          weightChildren={
+            showFeatures && (
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  ...features.boxSx,
+                }}
+              >
+                <FontFeatures
+                  fontSettings={ff.fontSettings} // [] then saved values then selected
+                  radioPy={script.radioPy}
+                  onFeatureChange={ff.onFeatureChange}
+                  exampleKey={selectedIdStr}
+                  fontName={fontName}
+                  fontSize={fontSize}
+                  lineHeight={lineHeight}
+                  isGraphite={isGraphite}
+                  ffsArr={ff.options} // Options
+                  exampleRegex={exampleRegex || MATCH_NOTHING}
+                  exampleText={script.previewText}
+                  cleanExampleLabels={features.cleanExampleLabels}
+                  setExample={setExample}
+                  optionsContainer={featureOptionsEl}
+                />
+              </Box>
+            )
+          }
+        >
+          {extraChildren}
+        </FontFamilyWeightSelect>
+        {showFeatures && (
+          <Box>
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<RestoreIcon />}
+              onClick={() => setIsResetFeaturesOpen(true)}
+              disabled={ff.isFamilyDefault}
+              sx={{ mt: 2, mb: 1, textTransform: "none" }}
+            >
+              {doI18n(
+                "pages:core-settings:reset_font_feature_settings",
+                i18nRef.current,
+              ).replace("{fontFamily}", ff.familyName)}
+            </Button>
+            <ConfirmResetDialog
+              isOpen={isResetFeaturesOpen}
+              onClose={() => setIsResetFeaturesOpen(false)}
+              onConfirm={ff.resetFamily}
+              titleKey="reset_font_settings_title"
+              descriptionKey="reset_font_settings_description"
+              resetKey="reset_font_settings_reset"
+              fontFamily={ff.familyName}
+            />
+          </Box>
+        )}
+        {hasFeatures && (
+          <Box ref={setFeatureOptionsEl} sx={{ paddingInlineStart: "11px" }} />
+        )}
+      </Box>
     </Stack>
   );
 }
