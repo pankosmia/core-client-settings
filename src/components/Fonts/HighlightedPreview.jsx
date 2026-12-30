@@ -21,6 +21,8 @@ export default function HighlightedPreview(props) {
     highlightStrings = [],
     defaultHeight = "clamp(3.5rem, 6vh, 8rem)",
     defaultMinHeight = "2.5rem",
+    highlightPadY = 0,
+    highlightLineHeight = "normal",
     onResize,
   } = props;
   const label = doI18n("pages:core-settings:preview", i18nRef.current);
@@ -140,6 +142,9 @@ export default function HighlightedPreview(props) {
                 background: "rgba(255, 200, 0, 0.5)",
                 color: "transparent",
                 borderRadius: 2,
+                paddingBlock: highlightPadY,
+                boxDecorationBreak: "clone", // keeps the padding when a highlight wraps across lines
+                WebkitBoxDecorationBreak: "clone",
               }}
             >
               {s.text}
@@ -167,6 +172,7 @@ export default function HighlightedPreview(props) {
           minWidth: 0,
           height: defaultHeight,
           minHeight: defaultMinHeight,
+          lineHeight: highlightLineHeight,
           resize: "both",
           overflowY: "auto",
           background: "transparent",
@@ -224,5 +230,7 @@ HighlightedPreview.propTypes = {
   highlightStrings: PropTypes.arrayOf(PropTypes.string),
   defaultHeight: PropTypes.string,
   defaultMinHeight: PropTypes.string,
+  highlightPadY: PropTypes.number,
+  highlightLineHeight: PropTypes.string,
   onResize: PropTypes.func,
 };

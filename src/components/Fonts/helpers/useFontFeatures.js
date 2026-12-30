@@ -66,17 +66,28 @@ export default function useFontFeatures({
   // Last feature changed by the user (drives preview highlighting)
   const [activeFeature, setActiveFeature] = useState("");
 
-  /** Saved values when a family is shown (not on weight change); defaults for missing features */
+  // Saved values as a string: re-runs the effect when they change, but not on
+  // a weight change (values are common to every weight, so the string is unchanged)
+  const savedSig = fontKey ? JSON.stringify(savedFeatures.read(fontKey)) : "{}";
+
+  /** Saved values when a family is shown or its saved values change; defaults for missing features */
   useEffect(() => {
-    const saved = savedFeatures.read(fontKey);
+    const saved = JSON.parse(savedSig);
     setFontSettings(
       defaults.map((d) =>
         has(saved, d.name) ? { name: d.name, value: saved[d.name] } : d,
       ),
     );
+  }, [family, defaults, savedSig]);
+
+  /** Clear the highlight only when a different family is shown */
+  useEffect(() => {
     setActiveFeature("");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [family, defaults]);
+  }, [family]);
+
+  useEffect(() => {
+    console.log("[ffs] fontSettings now", family, fontSettings);
+  }, [fontSettings, family]);
 
   /** One feature changed: apply to every weight in the family */
   const onFeatureChange = useCallback(
@@ -90,7 +101,7 @@ export default function useFontFeatures({
     [weightKeys, savedFeatures],
   );
 
-  /** Reset <family> settings: every feature's default, to every weight */
+  /** Reset <family> settings: every feature's default, to every weight (unchanged values are skipped) */
   const resetFamily = useCallback(() => {
     weightKeys.forEach((key) =>
       allDefaults.forEach((d) => savedFeatures.write(key, d.name, d.value)),

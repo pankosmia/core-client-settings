@@ -19,7 +19,6 @@ import {
 } from "@mui/material";
 import RestoreIcon from "@mui/icons-material/Restore";
 import { fontFeatureSettings, useAssumeGraphite } from "font-detect-rhl";
-import { postEmpty } from "pankosmia-lib/http";
 import { doI18n } from "pankosmia-lib/i18n";
 import { i18nContext as I18nContext, typographyContext } from "pankosmia-rcl";
 import { stripVersion } from "./helpers/fontFamilies";
@@ -36,6 +35,7 @@ import FontScriptSelection from "./FontScriptSelection";
 import ArabicUrduGraphiteNotice from "./ArabicUrduGraphiteNotice";
 import useSavedFeatures from "./helpers/useSavedFeatures";
 import ConfirmResetDialog from "./ConfirmResetDialog";
+import { queuePost } from "./helpers/settingsQueue";
 
 const NOTO_NASTALIQ_NAME = "Pankosmia-Noto Nastaliq Urdu";
 
@@ -173,7 +173,7 @@ export default function Fonts({ isGraphite }) {
       fontSetStr !== "fonts-" &&
       typographyRef.current.font_set !== fontSetStr
     ) {
-      postEmpty(`/api/settings/typography/${fontSetStr}/medium/ltr`).then();
+      queuePost(`/api/settings/typography/${fontSetStr}/medium/ltr`);
       setSelectedFontClass(fontSetStr);
     }
   }, [fontSetStr, typographyRef]);
@@ -321,7 +321,7 @@ export default function Fonts({ isGraphite }) {
   const selectedState = scriptState[selectedTab];
 
   return (
-    <Box sx={{ display: "flex", my: 0, py: 0, minHeight: "500px" }}>
+    <Box sx={{ display: "flex", mt: 2, mb: 0, py: 0, minHeight: "500px" }}>
       {/* Sidebar */}
       <Box
         sx={{
@@ -346,7 +346,7 @@ export default function Fonts({ isGraphite }) {
                 startIcon={<RestoreIcon />}
                 onClick={() => setIsResetAllOpen(true)}
                 disabled={isAllDefault}
-                sx={{ mt: 1, textTransform: "none" }}
+                sx={{ my: 2, textTransform: "none" }}
               >
                 {doI18n(
                   "pages:core-settings:reset_font_selection",
@@ -414,9 +414,9 @@ export default function Fonts({ isGraphite }) {
       <Box sx={{ flexGrow: 1, px: 2, py: 0, minWidth: 0 }}>
         <Stack spacing={0}>
           <Typography
-            variant="h6"
+            variant="h5"
             component="div"
-            sx={{ fontWeight: "bold", mb: 0 }}
+            sx={{ fontWeight: "bold", mb: 1.75 }}
           >
             {doI18n(selected.sectionTitle, i18nRef.current)}
           </Typography>
@@ -447,10 +447,6 @@ export default function Fonts({ isGraphite }) {
 }
 
 Fonts.propTypes = {
-  /** Font Menu */
-  fontMenu: PropTypes.string,
-  /** Set Font Menu */
-  setFontMenu: PropTypes.func,
   /** Is Rendering in Graphite? */
   isGraphite: PropTypes.bool.isRequired,
 };
